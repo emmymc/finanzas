@@ -309,6 +309,12 @@
     'Por seguridad, cierra sesión, vuelve a entrar e inténtalo otra vez.': 'For security, sign out, sign back in and try again.',
     'Esta cuenta está desactivada.': 'This account is disabled.',
 
+    // aviso para instalar en iPhone / iPad
+    'Instalar Finanzas': 'Install Finanzas', 'Instala Finanzas en tu iPhone': 'Install Finanzas on your iPhone',
+    'Instala Finanzas en tu iPad': 'Install Finanzas on your iPad',
+    'En Safari, toca el botón Compartir y elige “Agregar a pantalla de inicio”.': 'In Safari, tap the Share button and choose “Add to Home Screen”.',
+    'Si no lo ves, está dentro del botón •••.': 'If you don’t see it, it’s inside the ••• button.', 'Entendido': 'Got it',
+
     // privacidad y términos
     'Política de privacidad': 'Privacy policy', 'Términos de uso': 'Terms of use',
     'Borrador de estructura. Debe redactarlo o revisarlo un profesional antes de publicar la app.': 'Draft outline. A professional must write or review it before the app is published.',

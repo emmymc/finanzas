@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Siempre intenta la versión nueva primero.
-const CACHE = 'finanzas-v2';
+const CACHE = 'finanzas-v3';
 const BASE = ['./', './index.html', './firebase-config.js', './i18n.js', './manifest.json', './icon.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE))); });
 self.addEventListener('activate', e => e.waitUntil(

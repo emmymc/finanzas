@@ -478,6 +478,12 @@ body.modo-auth main{max-width:none;padding:0}
 .a-btns .btn{width:100%}
 .a-alt{text-align:center;color:var(--muted);font-size:14px;margin:18px 0 0}
 .a-olv{justify-self:end;font-size:14px;margin-top:-6px}
+.ios-aviso{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;width:min(440px,calc(100vw - 24px));display:flex;gap:14px;align-items:flex-start;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:16px 12px 16px 16px;box-shadow:0 20px 40px -16px var(--gl-sh)}
+.ios-aviso img{width:48px;height:48px;border-radius:12px;flex:none}
+.ios-aviso .t{flex:1;font-size:14px}.ios-aviso .t b{display:block;font-weight:600;font-size:15px;margin-bottom:2px}
+.ios-aviso .t span{display:block;color:var(--muted)}.ios-aviso .t span+span{margin-top:4px}
+.ios-aviso .comp{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--chip);vertical-align:middle;margin-right:6px}.ios-aviso .comp svg{width:17px;height:17px}
+.ios-aviso .btn{margin-top:10px}
 .a-idioma{display:flex;justify-content:center;margin-top:22px}
 .a-ok-msg{background:var(--azul-soft);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px}
 .soc{display:grid;gap:10px}
@@ -1906,6 +1912,20 @@ document.addEventListener('change',async e=>{
   toast('Listo: se importaron '+c+' registros');
  }catch(err){toast(err&&err.nuestro?err.message:'No se pudo importar el respaldo')}
 });
+/* iPhone o iPad en el navegador: cómo agregar la app a la pantalla de inicio (se muestra una vez) */
+(function(){
+ const ipad=navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1||/ipad/i.test(navigator.userAgent),ios=ipad||/iphone|ipod/i.test(navigator.userAgent);
+ const instalada=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ let visto=false;try{visto=localStorage.getItem('emmymc-fin-ios')==='1'}catch(e){}
+ if(!ios||instalada||visto)return;
+ const ICO_COMP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+ setTimeout(()=>{
+  const d=document.createElement('div');d.className='ios-aviso';d.setAttribute('role','dialog');d.setAttribute('aria-label','Instalar Finanzas');
+  d.innerHTML=`<img src="apple-touch-icon.png" alt=""><div class="t"><b>${ipad?'Instala Finanzas en tu iPad':'Instala Finanzas en tu iPhone'}</b><span><i class="comp" aria-hidden="true">${ICO_COMP}</i>En Safari, toca el botón Compartir y elige “Agregar a pantalla de inicio”.</span><span>Si no lo ves, está dentro del botón •••.</span><button type="button" class="btn btn-mini" data-ios="ok">Entendido</button></div><button type="button" class="ico" data-ios="ok" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  d.addEventListener('click',e=>{if(e.target.closest('[data-ios]')){d.remove();try{localStorage.setItem('emmymc-fin-ios','1')}catch(err){}}});
+  document.body.appendChild(d);
+ },1500);
+})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 aplicarModo();aplicarOcultar();pintarAvatar();ir();
 }

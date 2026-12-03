@@ -1,0 +1,130 @@
+# Fabrica gratis los instaladores de Finanzas (Mac, Windows y Android) y los publica en "Releases".
+# Corre cuando cambia algo en desktop/ o android/, o al pulsar "Run workflow" en la pestaña Actions.
+name: Apps
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'android/**'
+      - '.github/workflows/apps.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fabricar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            sistema: mac
+          - os: windows-latest
+            sistema: win
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run ${{ matrix.sistema }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.sistema }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.exe
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      # Llave de firma: si guardas los secretos ANDROID_KEYSTORE_BASE64 y ANDROID_KEYSTORE_PASSWORD
+      # (alias "finanzas"), las versiones nuevas se instalan encima de la anterior.
+      # Sin ellos se crea una llave nueva en cada fabricación.
+      - name: Llave de firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KSPASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > firma.jks
+            echo "FIRMA_CLAVE=$KSPASS" >> "$GITHUB_ENV"
+          else
+            CLAVE=$(openssl rand -hex 16)
+            keytool -genkeypair -keystore firma.jks -storepass "$CLAVE" -keypass "$CLAVE" -alias finanzas \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Finanzas emmymc"
+            echo "::add-mask::$CLAVE"
+            echo "FIRMA_CLAVE=$CLAVE" >> "$GITHUB_ENV"
+          fi
+      - name: Fabricar APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          export VERSION_NAME=$(node -p "require('../desktop/package.json').version")
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Finanzas-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-android
+          path: Finanzas-Android.apk
+          if-no-files-found: error
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: [fabricar, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: Finanzas ${{ steps.v.outputs.version }}
+          make_latest: true
+          files: instaladores/*
+          body: |
+            **Mac:** descarga `Finanzas-Mac.dmg`, ábrelo y arrastra Finanzas a Aplicaciones.
+            La primera vez, macOS dice que no puede verificarla: ve a Configuración del Sistema → Privacidad y seguridad → **Abrir de todas formas**.
+
+            **Windows:** descarga `Finanzas-Windows.exe` y ábrelo. Si sale el aviso azul de SmartScreen: **Más información** → **Ejecutar de todas formas**.
+
+            **Android:** descarga `Finanzas-Android.apk` en el teléfono y ábrelo. Android te pedirá permitir instalar apps de esa fuente (el navegador o Archivos): actívalo y toca **Instalar**.
+
+            **iPhone:** abre https://emmymc.github.io/finanzas/ en Safari, toca **Compartir** y elige **Agregar a pantalla de inicio**.
+
+            Las apps se actualizan solas con cada cambio de la versión web; no hace falta volver a descargarlas.
+
+            ---
+
+            **Mac:** download `Finanzas-Mac.dmg`, open it and drag Finanzas to Applications. The first time, macOS says it can't verify it: go to System Settings → Privacy & Security → **Open Anyway**.
+
+            **Windows:** download `Finanzas-Windows.exe` and open it. If the blue SmartScreen warning appears: **More info** → **Run anyway**.
+
+            **Android:** download `Finanzas-Android.apk` on your phone and open it. Android will ask you to allow installing apps from that source (your browser or Files): turn it on and tap **Install**.
+
+            **iPhone:** open https://emmymc.github.io/finanzas/ in Safari, tap **Share** and choose **Add to Home Screen**.
+
+            The apps update themselves with every change to the web version; no need to download them again.
