@@ -1864,9 +1864,12 @@ function conectarDatos(u){
  SUBS.push(base.onSnapshot(d=>{S.perfil=d.exists?{...d.data()}:{};pintarAvatar();if(!FORMULARIOS.includes(S.vista)&&!esAuth(S.vista))render()},()=>{}));
  const timer=setTimeout(()=>{if(!todoCargado())setBanner('Tus datos están tardando en cargar. Revisa tu conexión; sigo intentando.')},10000);
  for(const col of ['cuentas','movs','cats','cobros','pagos']){
-  SUBS.push(refs[col].onSnapshot(snap=>{
+  /* includeMetadataChanges: sin esto Firestore no avisa cuando el servidor confirma que lo guardado en el teléfono ya está al día, y la app se quedaba "cargando" */
+  SUBS.push(refs[col].onSnapshot({includeMetadataChanges:true},snap=>{
+   const listo=!snap.metadata.fromCache;
+   if(!snap.docChanges().length&&S[col].length===snap.size&&(S.cargado[col]||!listo))return; /* nada nuevo */
    S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));
-   if(!snap.metadata.fromCache)S.cargado[col]=true;
+   if(listo)S.cargado[col]=true;
    if(todoCargado()){clearTimeout(timer);if(($('#banner').dataset.es||'').startsWith('Tus datos'))setBanner('')}
    alCambiarDatos();
   },err=>{S.cargado[col]=true;clearTimeout(timer);setBanner('No se pudieron cargar tus datos. Recarga la página más tarde.');alCambiarDatos()}));
