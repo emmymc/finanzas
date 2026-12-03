@@ -1,0 +1,82 @@
+{
+  "name": "finanzas-emmymc",
+  "productName": "Finanzas",
+  "version": "1.0.0",
+  "description": "Finanzas emmymc para computadora",
+  "author": "emmymc",
+  "homepage": "https://emmymc.github.io/finanzas/",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "icono": "node -e \"require('fs').mkdirSync('build',{recursive:true});require('fs').copyFileSync('../icon.png','build/icon.png');require('fs').copyFileSync('../icon.png','icon.png')\"",
+    "mac": "npm run icono && electron-builder --mac --publish never",
+    "win": "npm run icono && electron-builder --win --publish never",
+    "linux": "npm run icono && electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.emmymc.finanzas",
+    "productName": "Finanzas",
+    "copyright": "emmymc",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "sin-conexion.html",
+      "icon.png"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Finanzas-Mac.${ext}"
+    },
+    "dmg": {
+      "title": "Finanzas"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Finanzas-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Finanzas"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Finance",
+      "artifactName": "Finanzas-Linux.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/emmymc/finanzas.git"
+  }
+}

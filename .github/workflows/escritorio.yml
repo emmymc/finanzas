@@ -1,0 +1,76 @@
+# Fabrica gratis los instaladores de Finanzas para Mac y Windows y los publica en "Releases".
+# Corre solo cuando cambia algo en desktop/ o al pulsar "Run workflow" en la pestaña Actions.
+name: App de computadora
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/escritorio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fabricar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            sistema: mac
+          - os: windows-latest
+            sistema: win
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run ${{ matrix.sistema }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.sistema }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.exe
+          if-no-files-found: error
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: fabricar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: escritorio-v${{ steps.v.outputs.version }}
+          name: Finanzas para computadora ${{ steps.v.outputs.version }}
+          make_latest: true
+          files: instaladores/*
+          body: |
+            **Mac:** descarga `Finanzas-Mac.dmg`, ábrelo y arrastra Finanzas a Aplicaciones.
+            La primera vez, macOS dice que no puede verificarla: ve a Configuración del Sistema → Privacidad y seguridad → **Abrir de todas formas**.
+
+            **Windows:** descarga `Finanzas-Windows.exe` y ábrelo. Si sale el aviso azul de SmartScreen: **Más información** → **Ejecutar de todas formas**.
+
+            La app se actualiza sola con cada cambio de la versión web; no hace falta volver a descargarla.
+
+            ---
+
+            **Mac:** download `Finanzas-Mac.dmg`, open it and drag Finanzas to Applications. The first time, macOS says it can't verify it: go to System Settings → Privacy & Security → **Open Anyway**.
+
+            **Windows:** download `Finanzas-Windows.exe` and open it. If the blue SmartScreen warning appears: **More info** → **Run anyway**.
+
+            The app updates itself with every change to the web version; no need to download it again.
