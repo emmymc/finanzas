@@ -10,6 +10,7 @@
 <meta name="application-name" content="Finanzas">
 <meta name="theme-color" content="#141619">
 <link rel="manifest" href="manifest.json">
+<script src="i18n.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -477,6 +478,7 @@ body.modo-auth main{max-width:none;padding:0}
 .a-btns .btn{width:100%}
 .a-alt{text-align:center;color:var(--muted);font-size:14px;margin:18px 0 0}
 .a-olv{justify-self:end;font-size:14px;margin-top:-6px}
+.a-idioma{display:flex;justify-content:center;margin-top:22px}
 .a-ok-msg{background:var(--azul-soft);border-radius:14px;padding:14px 16px;margin-top:14px;font-size:14px}
 .soc{display:grid;gap:10px}
 .soc .btn{width:100%}
@@ -543,6 +545,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const SIM={DOP:'RD$',USD:'US$'};
+const T=s=>window.I18N?I18N.t(s):s; /* traducción para lo que no pasa por la pantalla (Excel, PDF, archivos) */
 const r2=n=>Math.round((+n||0)*100)/100;
 const fmt=(n,cur)=>(r2(n)<0?'−':'')+(SIM[cur]||'RD$')+Math.abs(r2(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const pad=n=>String(n).padStart(2,'0');
@@ -611,7 +614,7 @@ const monedasEnUso=()=>{const s=new Set(['DOP']);S.cuentas.forEach(c=>s.add(c.mo
 
 /* ---------- utilidades de interfaz ---------- */
 let tt,ttAccion=null;function toast(t,etiqueta,fn){const e=$('#toast');e.textContent=t;ttAccion=fn||null;e.classList.toggle('accion',!!fn);if(fn){const b=document.createElement('button');b.type='button';b.textContent=etiqueta;b.addEventListener('click',async()=>{const f=ttAccion;ttAccion=null;e.classList.remove('on');if(f)await f()});e.appendChild(b)}e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on');ttAccion=null},fn?6000:2400)}
-function setBanner(t){$('#banner').textContent=t||''}
+function setBanner(t){$('#banner').textContent=t||'';$('#banner').dataset.es=t||''}
 function confirmar(titulo,texto,boton){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="card"><h2>${esc(titulo)}</h2><p>${esc(texto)}</p><div class="acciones"><button class="btn sec2" data-r="0">Cancelar</button><button class="btn solid-del" data-r="1">${esc(boton)}</button></div></div></div>`;const fin=v=>{d.innerHTML='';res(v)};d.querySelector('.modal').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)fin(b.dataset.r==='1');else if(e.target.classList.contains('modal'))fin(false)});d.querySelector('[data-r="1"]').focus()})}
 /* fecha del próximo pago de una tarjeta y si ya se marcó como pagado */
 function fechaPagoTj(dia){if(!dia)return'';const d=diasHasta(dia),f=new Date();f.setHours(0,0,0,0);f.setDate(f.getDate()+d);return iso(f)}
@@ -821,12 +824,12 @@ function vHistorial(){
 let downloadsNS=null;
 function datosExport(k){
  const t=S.histTab,ms=listaHistorial().filter(m=>(m.fecha||'').startsWith(k)).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.creado||0)-(b.creado||0));
- const[y,mm]=k.split('-'),mes=MESC[+mm-1]+' '+y;
+ const[y,mm]=k.split('-'),mes=T(MESC[+mm-1]+' '+y);
  const filtros=[S.histCta&&cuenta(S.histCta)?'Cuenta: '+cuenta(S.histCta).nombre:'',S.histCat?'Categoría: '+(S.histCat==='_sin'?'Sin categoría':categoria(S.histCat)?.nombre||''):''].filter(Boolean).join(' · ');
  const filas=ms.map(m=>{const cur=monedaMov(m),sg=t==='todos'&&m.tipo==='gasto'?-1:1;
   const nota=[m.monedaOrig==='USD'?'Cargo de '+fmt(m.montoOrig,'USD'):'',m.tipo==='transferencia'&&cuenta(m.cuentaDestino)&&cuenta(m.cuentaDestino).moneda!==cur?'Llegó '+fmt(m.montoDestino,cuenta(m.cuentaDestino).moneda):'',m.adj?'Factura adjunta':''].filter(Boolean).join(' · ');
   return {fecha:m.fecha,tipo:TIPOL[m.tipo],tp:m.tipo,desc:descPlano(m),cat:catTxt(m),cuenta:cuentaTxt(m),monto:r2(sg*m.monto),cur,nota}});
- return {t,titulo:TITH[t]+' · '+mes,mes,filtros,filas,tot:totalesMes(ms),archivo:('Finanzas emmymc - '+TITH[t]+' - '+mes).replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,'')};
+ return {t,titulo:T(TITH[t])+' · '+mes,mes,filtros,filas,tot:totalesMes(ms),archivo:('Finanzas emmymc - '+T(TITH[t])+' - '+mes).replace(/[^\w\sáéíóúñÁÉÍÓÚÑ.-]/g,'')};
 }
 function lineasTotales(d){
  const out=[];
@@ -856,7 +859,7 @@ function hacerXlsx(d){
  const cols=todos?['Fecha','Tipo','Descripción','Categoría','Cuenta','Monto','Moneda','Nota']:tr?['Fecha','Descripción','Desde → Hacia','Monto','Moneda','Nota']:['Fecha','Descripción','Categoría','Cuenta','Monto','Moneda','Nota'];
  const anchos=todos?[10,14,40,22,28,14,9,30]:tr?[10,40,40,14,9,30]:[10,40,22,28,14,9,30];
  const L=i=>String.fromCharCode(65+i);
- const celda=(r,i,v,s)=>typeof v==='number'?`<c r="${L(i)}${r}" s="${s||0}"><v>${v}</v></c>`:v===''||v==null?'':`<c r="${L(i)}${r}" t="inlineStr" s="${s||0}"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+ const celda=(r,i,v,s)=>typeof v==='number'?`<c r="${L(i)}${r}" s="${s||0}"><v>${v}</v></c>`:v===''||v==null?'':`<c r="${L(i)}${r}" t="inlineStr" s="${s||0}"><is><t xml:space="preserve">${xe(T(v))}</t></is></c>`;
  const serial=f=>{const[y,m,dd]=f.split('-').map(Number);return(Date.UTC(y,m-1,dd)-Date.UTC(1899,11,30))/864e5};
  const rows=[];let r=1;
  rows.push(`<row r="${r}">${celda(r,0,'emmymc · '+d.titulo,5)}</row>`);r++;
@@ -886,7 +889,7 @@ function hacerXlsx(d){
 /* --- pdf: documento mínimo con Helvetica --- */
 const AFM_R=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
 const AFM_B=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
-const pdfTxt=s=>String(s).replace(/→/g,'->').replace(/[−–]/g,'-').replace(/✓/g,'');
+const pdfTxt=s=>String(T(s)).replace(/→/g,'->').replace(/[−–]/g,'-').replace(/✓/g,'');
 function anchoTxt(s,b,sz){let w=0;const t=pdfTxt(s);for(const ch of t){const c=ch.normalize('NFD')[0].charCodeAt(0);w+=ch==='…'?1000:ch==='·'?278:c>=32&&c<=126?(b?AFM_B:AFM_R)[c-32]:556}return w*sz/1000}
 function cortar(s,b,sz,max){s=pdfTxt(s);if(anchoTxt(s,b,sz)<=max)return s;while(s&&anchoTxt(s+'…',b,sz)>max)s=s.slice(0,-1);return s+'…'}
 function strPdf(s){let o='(';for(const ch of pdfTxt(s)){const c=ch.charCodeAt(0);if(ch==='(' ||ch===')'||ch==='\\')o+='\\'+ch;else if(c>=32&&c<=126)o+=ch;else if(ch==='…')o+='\\205';else if(ch==='·')o+='\\267';else if(c>=160&&c<=255)o+='\\'+c.toString(8).padStart(3,'0');else o+='?'}return o+')'}
@@ -1354,7 +1357,7 @@ function abrirDetalle(id){
   m.monedaOrig==='USD'?fila('Cargo original',`<span class="num">${fmt(m.montoOrig,'USD')}</span> <span class="muted">· tasa RD$${(m.monto/m.montoOrig).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`):'',
   pg?fila('Pago pendiente',esc(pg.nombre)+(pg.tipo==='recurrente'?' <span class="muted">· '+(FREC[pg.frecuencia]||'Mensual').toLowerCase()+'</span>':'')):'',
   cb?fila('Cuenta por cobrar',esc(cb.quien)+' <span class="muted">· '+(m.cobroRol==='salida'?'salida del préstamo':'pago recibido')+'</span>'):'',
-  m.creado>1e12?fila('Registrado',new Date(m.creado).toLocaleDateString('es-DO',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+new Date(m.creado).toLocaleTimeString('es-DO',{hour:'numeric',minute:'2-digit'})):''
+  m.creado>1e12?fila('Registrado',new Date(m.creado).toLocaleDateString('es-DO',{day:'2-digit',month:'2-digit',year:'2-digit'})+' '+new Date(m.creado).toLocaleTimeString(I18N.locale(),{hour:'numeric',minute:'2-digit'})):''
  ].join('');
  const a=m.adj;
  $('#dlg').innerHTML=`<div class="modal sheet detalle" role="dialog" aria-modal="true" aria-label="Detalle del movimiento"><div class="card">
@@ -1400,6 +1403,7 @@ function vConfig(){
   <div class="campo full"><button class="btn" type="submit" style="align-self:flex-start">Guardar nombre</button></div></form>
  </section>
  <section class="card"><h2>Preferencias</h2>
+  ${filaCfg('Idioma','Se guarda en este dispositivo.',I18N.selector())}
   ${filaCfg('Apariencia','',`<div class="seg nseg modo-seg">${['auto','claro','oscuro'].map(m=>`<button data-m="${m}" class="${modo===m?'on':''}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}</div>`)}
   ${filaCfg('Moneda principal','Va primero en Inicio y es la que traen las cuentas y pagos nuevos.',`<select id="p-moneda" class="sel-c"><option value="DOP" ${MONP()==='DOP'?'selected':''}>Pesos (RD$)</option><option value="USD" ${MONP()==='USD'?'selected':''}>Dólares (US$)</option></select>`)}
   ${filaCfg('Avisos de pago','Cuántos días antes aparecen en Inicio los pagos y tarjetas por vencer.',`<select id="p-aviso" class="sel-c">${[3,5,7,10,15].map(n=>`<option value="${n}" ${AV()===n?'selected':''}>${n} días antes</option>`).join('')}</select>`)}
@@ -1442,8 +1446,8 @@ async function accionConfig(a,b){
  if(a==='cfg-salir'){await AUTH_FB.signOut();toast('Sesión cerrada');return true}
  if(a==='cfg-importar'){$('#f-importar').click();return true}
  if(a==='cfg-sesiones'){toast('Prototipo: en la app cerrará la sesión en los demás dispositivos');return true}
- if(a==='cfg-respaldo'){if(!downloadsNS)return true;try{await downloadsNS.save({filename:'Respaldo Finanzas emmymc - '+hoy()+'.json',data:respaldoJSON()});toast('Respaldo listo')}catch(e){if(!(e&&e.code==='declined'))toast('No se pudo descargar el respaldo')}return true}
- if(a==='cfg-borrar'){const v=await pedirTexto('¿Borrar todos tus datos?','Se eliminan para siempre tus cuentas, movimientos, pagos, cuentas por cobrar, categorías y facturas. Te recomiendo descargar un respaldo antes. Para confirmar, escribe <b>BORRAR</b>.','Escribe BORRAR','','Borrar todo');if(v===null)return true;if(v!=='BORRAR'){toast('No se borró nada: hay que escribir BORRAR');return true}b.disabled=true;toast('Borrando…');await borrarTodo();toast('Listo: se borraron todos tus datos');render();return true}
+ if(a==='cfg-respaldo'){if(!downloadsNS)return true;try{await downloadsNS.save({filename:T('Respaldo Finanzas emmymc - '+hoy())+'.json',data:respaldoJSON()});toast('Respaldo listo')}catch(e){if(!(e&&e.code==='declined'))toast('No se pudo descargar el respaldo')}return true}
+ if(a==='cfg-borrar'){const v=await pedirTexto('¿Borrar todos tus datos?','Se eliminan para siempre tus cuentas, movimientos, pagos, cuentas por cobrar, categorías y facturas. Te recomiendo descargar un respaldo antes. Para confirmar, escribe <b>BORRAR</b>.','Escribe BORRAR','','Borrar todo');if(v===null)return true;if(v!=='BORRAR'&&v!==T('BORRAR')){toast('No se borró nada: hay que escribir BORRAR');return true}b.disabled=true;toast('Borrando…');await borrarTodo();toast('Listo: se borraron todos tus datos');render();return true}
  if(a==='cfg-eliminar'){
   const v=await pedirTexto('¿Eliminar tu cuenta?','Se borran tu cuenta y todos tus datos para siempre. Te recomiendo descargar un respaldo antes. Para confirmar, escribe tu contraseña.','Contraseña','','Eliminar cuenta','password');
   if(!v)return true;const u=AUTH_FB.currentUser;if(!u)return true;
@@ -1467,7 +1471,7 @@ const sociales='',socialesProto=`<div class="soc"><button type="button" class="b
 const codigo6=id=>`<div class="code6" id="${id}">${[0,1,2,3,4,5].map(i=>`<input inputmode="numeric" maxlength="1" aria-label="Dígito ${i+1}" autocomplete="${i===0?'one-time-code':'off'}">`).join('')}</div>`;
 function vAuth(v){
  let h='';
- if(v==='auth-bienvenida')h=`<h1>Tus finanzas,<br><span>en orden.</span></h1><p class="sub">Cuentas, tarjetas, pagos y lo que te deben, en un solo lugar.</p><div class="a-btns"><a class="btn" href="#auth-registro">Crear cuenta</a><a class="btn sec2" href="#auth-login">Ya tengo cuenta</a></div>`;
+ if(v==='auth-bienvenida')h=`<h1>Tus finanzas,<br><span>en orden.</span></h1><p class="sub">Cuentas, tarjetas, pagos y lo que te deben, en un solo lugar.</p><div class="a-btns"><a class="btn" href="#auth-registro">Crear cuenta</a><a class="btn sec2" href="#auth-login">Ya tengo cuenta</a></div><div class="a-idioma">${I18N.selector()}</div>`;
  else if(v==='auth-registro')h=`<h1>Crear cuenta</h1><p class="sub">Empieza en menos de un minuto.</p>${sociales}<form class="a-form" data-f="registro" novalidate>${campoA('a-nombre','Nombre','text','Cómo te llamas','name')}${campoA('a-correo','Correo','email','tu@correo.com','email')}${campoA('a-pass','Contraseña','password','Mínimo 8 caracteres','new-password','<div class="fuerza" id="a-fuerza"><i></i><span></span></div>')}${campoA('a-pass2','Confirmar contraseña','password','','new-password')}<label class="check"><input type="checkbox" id="a-terms"><span><b>Acepto los <a class="lnk" href="#legal-terminos">términos</a> y la <a class="lnk" href="#legal-privacidad">política de privacidad</a></b></span></label><div class="msg-err" id="a-err"></div><button class="btn a-ok" type="submit">Crear cuenta</button></form><p class="a-alt">¿Ya tienes cuenta? <a class="lnk" href="#auth-login">Inicia sesión</a></p>`;
  else if(v==='auth-login')h=`<h1>Iniciar sesión</h1><p class="sub">Qué bueno verte otra vez.</p>${sociales}<form class="a-form" data-f="login" novalidate>${campoA('a-correo','Correo','email','tu@correo.com','email')}${campoA('a-pass','Contraseña','password','','current-password')}<a class="lnk a-olv" href="#auth-olvide">¿Olvidaste tu contraseña?</a><div class="msg-err" id="a-err"></div><button class="btn a-ok" type="submit">Iniciar sesión</button></form><p class="a-alt">¿No tienes cuenta? <a class="lnk" href="#auth-registro">Crea una</a></p>`;
  else if(v==='auth-olvide')h=`<h1>Recuperar contraseña</h1><p class="sub">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p><form class="a-form" data-f="olvide" novalidate>${campoA('a-correo','Correo','email','tu@correo.com','email')}<div class="msg-err" id="a-err"></div><button class="btn a-ok" type="submit">Enviar enlace</button></form><div class="a-ok-msg" id="a-enviado" hidden><b>Revisa tu correo.</b> Si existe una cuenta con ese correo, te llegó un enlace que vence en 1 hora. Revisa también la carpeta de spam.</div><p class="a-alt"><a class="lnk" href="#auth-login">← Volver a iniciar sesión</a></p>`;
@@ -1837,7 +1841,7 @@ async function fotoPerfil(f){try{const bmp=await createImageBitmap(f),z=Math.min
 
 /* ---------- conexión con Firebase ---------- */
 firebase.initializeApp(window.FIREBASE_CONFIG);
-const AUTH_FB=firebase.auth();AUTH_FB.languageCode='es';
+const AUTH_FB=firebase.auth();AUTH_FB.languageCode=I18N.lang; /* correos de Firebase en el idioma elegido */
 const FS=firebase.firestore();
 try{FS.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 let USR,refArch=null,SUBS=[],SES_UID=null;
@@ -1857,7 +1861,7 @@ function conectarDatos(u){
   SUBS.push(refs[col].onSnapshot(snap=>{
    S[col]=snap.docs.map(d=>({id:d.id,...d.data()}));
    if(!snap.metadata.fromCache)S.cargado[col]=true;
-   if(todoCargado()){clearTimeout(timer);if($('#banner').textContent.startsWith('Tus datos'))setBanner('')}
+   if(todoCargado()){clearTimeout(timer);if(($('#banner').dataset.es||'').startsWith('Tus datos'))setBanner('')}
    alCambiarDatos();
   },err=>{S.cargado[col]=true;clearTimeout(timer);setBanner('No se pudieron cargar tus datos. Recarga la página más tarde.');alCambiarDatos()}));
  }
