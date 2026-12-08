@@ -19,6 +19,12 @@ App de finanzas personales en español e inglés.
   Las apps de computadora y Android abren la versión web en su propia ventana, así que se actualiza sola.
 - **En iPhone:** abre la dirección web en Safari → *Compartir* → *Agregar a pantalla de inicio*. La app muestra un aviso que lo explica.
 
+## Invitar a alguien
+
+Comparte **https://emmymc.github.io/finanzas/invitar/**: la página detecta si la persona abre desde iPhone, Android, Mac o Windows y le muestra cómo instalarla. Al pegar el enlace en WhatsApp sale con vista previa.
+
+Para compartir como imagen (con código QR a esa página): `invitar/tarjeta.png` (español) e `invitar/tarjeta-en.png` (inglés).
+
 ## Archivos
 
 - `index.html`, `i18n.js`, `sw.js`, `manifest.json`: la app web (GitHub Pages).
