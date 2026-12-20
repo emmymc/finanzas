@@ -520,19 +520,36 @@ body.modo-auth main{max-width:none;padding:0}
 @media(max-width:860px){.a-wrap{grid-template-columns:minmax(0,1fr)}.a-marca{padding:24px;flex-direction:row;align-items:center;gap:12px}.a-marca .iso{width:30px;height:40px;margin:0}.a-marca b{font-size:22px}.a-marca p,.a-marca span{display:none}}
 body.modo-auth main.a-main{padding:clamp(20px,4vw,56px)}
 @media(max-width:860px){.a-wrap{grid-template-rows:auto 1fr}body.modo-auth main.a-main{place-items:start center;padding:28px 16px 40px}}
+/* presupuesto */
+@media(max-width:1340px){nav.top .mn a{padding:10px 12px}nav.top .lg{margin-right:8px}}
+.meter.ancho{width:100%;margin-top:10px}
+.meter.lim i{background:var(--azul-ink)}.meter.lim i.medio{background:#C2B2A3}.meter.lim i.alto{background:#8E2A33}
+.meter.grande{height:10px;margin-top:14px}
+.item .t>span.lim-txt{font-size:13px;color:var(--muted);margin-top:6px;display:block}
+.item .t>span.lim-txt+span.lim-txt{margin-top:2px}
+.lim-txt,.aviso .t span.lim-sub{white-space:normal}
+.lim-txt.atr{color:var(--ox-ink)!important}
+p.lim-txt{margin:10px 0 0;color:var(--muted);font-size:14px}
+.lim-top{display:flex;flex-wrap:wrap;gap:8px}
+.lim-big{font-size:clamp(34px,5vw,44px);font-weight:300;letter-spacing:-.02em;margin-top:14px;line-height:1.1}
+.lim-big.neg,.item .r strong.neg{color:var(--ox-ink)}
+.lim-det .acciones{margin-top:20px}
+.lim-det span.lim-txt{display:block;margin-top:8px;color:var(--muted);font-size:14px}
+.nota{margin:-4px 0 0;font-size:13px;color:var(--muted)}
+.aviso .t b i.sob{font-style:normal}
 </style>
 </head>
 <body>
 <nav class="top" id="top">
   <a class="lg" href="#inicio" aria-label="emmymc · Finanzas, inicio"><i class="iso" aria-hidden="true"></i><span>emmymc</span><small>Finanzas</small></a>
-  <div class="mn" id="nav"><a href="#inicio" data-v="inicio">Inicio</a><a href="#cuentas" data-v="cuentas">Mis cuentas</a><a href="#cobrar" data-v="cobrar">Por cobrar</a><a href="#pagar" data-v="pagar">Por pagar</a><a href="#historial" data-v="historial">Historial</a><a href="#categorias" data-v="categorias">Categorías</a></div>
+  <div class="mn" id="nav"><a href="#inicio" data-v="inicio">Inicio</a><a href="#cuentas" data-v="cuentas">Mis cuentas</a><a href="#cobrar" data-v="cobrar">Por cobrar</a><a href="#pagar" data-v="pagar">Por pagar</a><a href="#presupuesto" data-v="presupuesto">Presupuesto</a><a href="#historial" data-v="historial">Historial</a><a href="#categorias" data-v="categorias">Categorías</a></div>
   <span class="sp"></span>
   <div class="nd"><div class="seg nseg modo-seg"><button data-m="auto">Auto</button><button data-m="claro">Claro</button><button data-m="oscuro">Oscuro</button></div></div>
   <button type="button" class="ico ojo" id="ojo" aria-pressed="false" aria-label="Ocultar montos"></button>
   <a class="nav-av" id="nav-av" href="#config" data-v="config" aria-label="Configuración"></a>
   <a class="btn sm nreg" href="#movimiento" data-v="movimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Registrar</span></a>
   <button class="hb" id="abrir" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="mobm" id="mob" hidden><a href="#inicio" data-v="inicio">Inicio</a><a href="#cuentas" data-v="cuentas">Mis cuentas</a><a href="#cobrar" data-v="cobrar">Por cobrar</a><a href="#pagar" data-v="pagar">Por pagar</a><a href="#historial" data-v="historial">Historial</a><a href="#categorias" data-v="categorias">Categorías</a><a href="#config" data-v="config">Configuración</a><p class="gm">Apariencia</p><div class="seg nseg modo-seg"><button data-m="auto">Auto</button><button data-m="claro">Claro</button><button data-m="oscuro">Oscuro</button></div></div>
+  <div class="mobm" id="mob" hidden><a href="#inicio" data-v="inicio">Inicio</a><a href="#cuentas" data-v="cuentas">Mis cuentas</a><a href="#cobrar" data-v="cobrar">Por cobrar</a><a href="#pagar" data-v="pagar">Por pagar</a><a href="#presupuesto" data-v="presupuesto">Presupuesto</a><a href="#historial" data-v="historial">Historial</a><a href="#categorias" data-v="categorias">Categorías</a><a href="#config" data-v="config">Configuración</a><p class="gm">Apariencia</p><div class="seg nseg modo-seg"><button data-m="auto">Auto</button><button data-m="claro">Claro</button><button data-m="oscuro">Oscuro</button></div></div>
 </nav>
 <main>
   <div class="banner" id="banner"></div>
@@ -570,6 +587,8 @@ const ICON={
  bajar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>',
  ojo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  ojoNo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+ limite:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/><path d="M4 20h16"/></svg>',
+ meta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>',
  mas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
  lapiz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
  basura:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
@@ -577,7 +596,7 @@ const ICON={
 const SEMILLA=[['supermercado','Supermercado','gasto'],['transporte','Transporte','gasto'],['servicios','Servicios (luz, agua, internet)','gasto'],['comida','Comida fuera','gasto'],['salud','Salud','gasto'],['software','Software y suscripciones','gasto'],['clientes','Clientes','ingreso'],['otros-ing','Otros ingresos','ingreso']];
 const semilla=()=>SEMILLA.map(([id,nombre,tipo])=>({id:'cat-'+id,nombre,tipo}));
 
-const S={perfil:{},cuentas:[],movs:[],cats:[],cobros:[],pagos:[],cargado:{cuentas:false,movs:false,cats:false,cobros:false,pagos:false},editPago:null,pagoTab:'rec',prePago:null,movPrefill:null,editCobro:null,cobroTab:'pend',origenCobro:'cobrar',vista:'inicio',editCuenta:null,editMov:null,movTipo:'gasto',histTab:'todos',histMes:'',origenMov:'inicio',histCat:'',histCta:'',catTab:'gasto',catEdit:null,ultCuenta:null};
+const S={perfil:{},cuentas:[],movs:[],cats:[],cobros:[],pagos:[],presupuestos:[],metas:[],cargado:{cuentas:false,movs:false,cats:false,cobros:false,pagos:false,presupuestos:false,metas:false},presTab:'gastos',editLim:null,editMeta:null,editPago:null,pagoTab:'rec',prePago:null,movPrefill:null,editCobro:null,cobroTab:'pend',origenCobro:'cobrar',vista:'inicio',editCuenta:null,editMov:null,movTipo:'gasto',histTab:'todos',histMes:'',origenMov:'inicio',histCat:'',histCta:'',catTab:'gasto',catEdit:null,ultCuenta:null};
 let refs=null;
 
 /* ---------- datos ---------- */
@@ -606,7 +625,7 @@ async function aplicarMov(viejo,nuevo){
  for(const id in mapa)if(Math.abs(mapa[id])>0.0001)await ajustarBalance(id,r2(mapa[id]));
 }
 async function ajustarBalance(id,delta){const c=cuenta(id);if(!c||!delta)return;await parchar('cuentas',id,{balance:r2((+c.balance||0)+delta)})}
-const todoCargado=()=>S.cargado.cuentas&&S.cargado.movs&&S.cargado.cats&&S.cargado.cobros&&S.cargado.pagos;
+const todoCargado=()=>S.cargado.cuentas&&S.cargado.movs&&S.cargado.cats&&S.cargado.cobros&&S.cargado.pagos&&S.cargado.presupuestos&&S.cargado.metas;
 const monedaMov=m=>cuenta(m.cuenta)?.moneda||cuenta(m.cuentaDestino)?.moneda||'DOP';
 const nombreLado=(m,l)=>{const id=l==='o'?m.cuenta:m.cuentaDestino;if(id)return cuenta(id)?.nombre||'Cuenta eliminada';const c=cobro(m.cobro);return 'Por cobrar'+(c?' · '+c.quien:'')};
 const cobro=id=>S.cobros.find(c=>c.id===id);
@@ -636,7 +655,7 @@ function fechaCorta(f){const[y,m,d]=f.split('-');return{d:+d,m:MESES[+m-1].slice
 function fechaLarga(f){const[y,m,d]=f.split('-');return +d+' de '+MESES[+m-1]+(+y!==new Date().getFullYear()?' de '+y:'')}
 
 /* ---------- vistas ---------- */
-const TITULOS={inicio:'Inicio',cuentas:'Mis cuentas','agregar-cuenta':'Agregar cuenta','agregar-tarjeta':'Agregar tarjeta','editar-cuenta':'Editar cuenta',movimiento:'Registrar movimiento','editar-movimiento':'Editar movimiento',historial:'Historial',categorias:'Categorías',cobrar:'Cuentas por cobrar','nuevo-cobro':'Nueva cuenta por cobrar','editar-cobro':'Cuenta por cobrar','cobro-pago':'Registrar pago',pagar:'Pagos pendientes','nuevo-pago':'Nuevo pago','editar-pago':'Pago pendiente',config:'Configuración'};
+const TITULOS={inicio:'Inicio',cuentas:'Mis cuentas','agregar-cuenta':'Agregar cuenta','agregar-tarjeta':'Agregar tarjeta','editar-cuenta':'Editar cuenta',movimiento:'Registrar movimiento','editar-movimiento':'Editar movimiento',historial:'Historial',categorias:'Categorías',cobrar:'Cuentas por cobrar','nuevo-cobro':'Nueva cuenta por cobrar','editar-cobro':'Cuenta por cobrar','cobro-pago':'Registrar pago',pagar:'Pagos pendientes','nuevo-pago':'Nuevo pago','editar-pago':'Pago pendiente',presupuesto:'Presupuesto','nuevo-limite':'Nuevo límite','editar-limite':'Editar límite',limite:'Límite de gasto','nueva-meta':'Nueva meta','editar-meta':'Editar meta',meta:'Meta de ahorro',config:'Configuración'};
 Object.assign(TITULOS,{'auth-bienvenida':'Bienvenida','auth-registro':'Crear cuenta','auth-login':'Iniciar sesión','auth-olvide':'Recuperar contraseña','auth-nueva':'Nueva contraseña','auth-verificar':'Verifica tu correo','auth-codigo':'Dos pasos','auth-bloqueo':'Desbloquear','auth-2fa':'Activar dos pasos','auth-pin':'Crear PIN','legal-privacidad':'Privacidad','legal-terminos':'Términos'});
 const cargandoHTML='<div class="cargando">Cargando tus datos…</div>';
 
@@ -669,10 +688,11 @@ function vInicio(){
  if(todoCargado()&&!S.cuentas.length)avisos.push(`<div class="aviso"><span class="dot az"></span><div class="t"><b>Agrega tu primera cuenta</b><span>Empieza registrando tus cuentas y tarjetas con su balance actual.</span></div><a class="btn" href="#agregar-cuenta">Agregar</a></div>`);
  S.cuentas.filter(c=>c.tipo==='tarjeta'&&c.diaPago&&(+c.balance||0)>0&&!tjPagada(c)).map(c=>({c,dias:diasHasta(c.diaPago)})).filter(x=>x.dias<=AV()).sort((a,b)=>a.dias-b.dias).forEach(({c,dias})=>{
   const urg=dias<=3;
-  avisos.push(`<div class="aviso"><span class="dot ${urg?'ox':''}"></span><div class="t"><b>Pago de ${esc(c.nombre)}</b><span class="num">${fmt(c.balance,c.moneda)} · día ${c.diaPago}</span></div><span class="badge ${urg?'b-ox':'b-dur'}">${cuandoTxt(dias)}</span><button class="btn btn-mini sec2" data-act="tj-pagada" data-id="${c.id}">Ya pagué</button></div>`)});
+  avisos.push(`<div class="aviso"><span class="dot ${urg?'ox':''}"></span><div class="t"><b>Pago de ${esc(c.nombre)}</b><span class="num">${fmt(c.balance,c.moneda)} · día ${c.diaPago}</span></div><span class="badge ${urg?'b-ox':'b-dur'}">${cuandoTxt(dias)}</span><span class="acc-pago"><button class="btn btn-mini sec2" data-act="tj-pagada" data-id="${c.id}">Ya pagué</button><button class="btn btn-mini" data-act="pagar-tj" data-id="${c.id}">Pagar tarjeta</button></span></div>`)});
  S.pagos.filter(p=>pagoActivo(p)&&vencePago(p)&&diasA(vencePago(p))<=AV()).sort((a,b)=>vencePago(a).localeCompare(vencePago(b))).forEach(p=>{
   const d=diasA(vencePago(p)),urg=d<=3;
   avisos.push(`<div class="aviso"><span class="dot ${urg?'ox':''}"></span><div class="t"><b>${esc(p.nombre)}</b><span class="num">${fmt(pendientePago(p),p.moneda||'DOP')} · ${isoADmy(vencePago(p))}</span></div>${etiquetaVence(vencePago(p))}<span class="acc-pago">${p.tipo==='recurrente'?`<button class="btn btn-mini sec2" data-act="saltar" data-id="${p.id}">Saltar</button>`:''}<button class="btn btn-mini" data-act="pagar" data-id="${p.id}">Pagar</button></span></div>`)});
+ avisos.push(...avisosPresupuesto());
  return `<div class="card hero saludo"><div><span class="badge b-gris">${DIAS[d.getDay()][0].toUpperCase()+DIAS[d.getDay()].slice(1)}, ${d.getDate()} de ${nMes} de ${d.getFullYear()}</span><h1>${saludo}${nombrePerfil()?', <span>'+esc(nombrePerfil())+'</span>':''}</h1><p>Tu dinero en un solo lugar: cuentas, pagos y lo que te deben.</p></div><a class="btn btn-grande" href="#movimiento">${ICON.mas}Registrar movimiento</a></div>
  <div class="home-grid"><section class="card avisos"><h2>Avisos</h2>${avisos.length?avisos.join(''):'<p class="muted" style="margin:0">Todo en orden. No tienes pagos en los próximos '+AV()+' días.</p>'}</section>
  <div>${!todoCargado()&&!S.cuentas.length?cargandoHTML:bloques}</div></div>`;
@@ -685,7 +705,7 @@ function itemCuenta(c){
   const lim=+c.limite||0,uso=lim?Math.min(100,Math.max(0,bal/lim*100)):0,dias=bal>0&&!tjPagada(c)?diasHasta(c.diaPago):null;
   const fechas=[c.diaCorte?'Corte día '+c.diaCorte:'',c.diaPago?'Pago día '+c.diaPago:''].filter(Boolean).join(' · ');
   return `<div class="item"><button class="item-main" data-act="editar-cuenta" data-id="${c.id}" aria-label="Editar ${esc(c.nombre)}"><span class="ic tj">${ICON.tarjeta}</span><span class="t"><b>${esc(c.nombre)}</b><span>${esc(c.banco||'')}${c.banco&&fechas?' · ':''}${fechas}${c.usd&&cur==='DOP'?' <span class="badge b-azul">Acepta US$</span>':''}${dias!==null&&dias<=AV()?` <span class="badge ${dias<=3?'b-ox':'b-dur'}">${cuandoTxt(dias)}</span>`:''}${tjPagada(c)?` <span class="badge b-azul">✓ Pago del ${isoADmy(c.pagoHecho)} hecho</span>`:''}</span>${lim?`<div class="meter"><i class="${uso>=90?'alto':''}" style="width:${uso.toFixed(1)}%"></i></div>`:''}</span>
-  <span class="r"><small>Deuda</small><strong class="num">${fmt(bal,cur)}</strong>${lim?`<small class="num">Disponible ${fmt(lim-bal,cur)}</small>`:''}</span></button>${btnReg(c)}</div>`;
+  <span class="r"><small>Deuda</small><strong class="num">${fmt(bal,cur)}</strong>${lim?`<small class="num">Disponible ${fmt(lim-bal,cur)}</small>`:''}</span></button><div class="acc-pago"><button class="btn sec2 btn-mini" data-act="pagar-tj" data-id="${c.id}" aria-label="Pagar tarjeta ${esc(c.nombre)}">Pagar tarjeta</button>${btnReg(c)}</div></div>`;
  }
  return `<div class="item"><button class="item-main" data-act="editar-cuenta" data-id="${c.id}" aria-label="Editar ${esc(c.nombre)}"><span class="ic">${ICON.banco}</span><span class="t"><b>${esc(c.nombre)}</b><span>${esc(c.banco||'')}${c.banco?' · ':''}${cur==='USD'?'Dólares':'Pesos'}</span></span><span class="r"><small>Balance</small><strong class="num ${bal<0?'neg':''}">${fmt(bal,cur)}</strong></span></button>${btnReg(c)}</div>`;
 }
@@ -1275,6 +1295,437 @@ $('#dlg').addEventListener('click',e=>{if(!sheetPago)return;const b=e.target.clo
 $('#dlg').addEventListener('change',e=>{if(e.target.id==='s-cta')montosSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetPago)cerrarSheet()});
 
+/* ---------- pagar la tarjeta ---------- */
+let sheetTj=null;
+const sinId=x=>Object.fromEntries(Object.entries(x).filter(([k])=>k!=='id'));
+const xIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function abrirPagarTj(id){
+ const c=cuenta(id);if(!c||c.tipo!=='tarjeta')return;sheetTj=id;
+ const bancos=S.cuentas.filter(b=>b.tipo==='banco').sort(porNombre);
+ const sel=bancos.some(b=>b.id===S.ultCuenta)?S.ultCuenta:(bancos[0]?.id||'');
+ $('#dlg').innerHTML=`<div class="modal sheet" role="dialog" aria-modal="true" aria-label="Pagar ${esc(c.nombre)}"><form class="card" id="f-tjpago" novalidate>
+  <div class="sh-head"><div><h2>Pagar ${esc(c.nombre)}</h2><p><span>Deuda</span> <b class="num">${fmt(c.balance,c.moneda)}</b></p></div><button type="button" class="ico" data-s="cerrar" aria-label="Cerrar">${xIcon}</button></div>
+  ${bancos.length?`<div class="campos">
+   <div class="campo full"><label for="t-cta">Lo pagas desde</label><select id="t-cta">${bancos.map(b=>`<option value="${b.id}" ${b.id===sel?'selected':''}>${esc(b.nombre)} · ${SIM[b.moneda||'DOP']}</option>`).join('')}</select></div>
+   <div class="campo full" id="t-montos"></div>
+   <div class="campo full"><label for="t-fecha">Fecha</label>${campoFecha('t-fecha',hoy())}</div>
+  </div><div class="msg-err" id="t-err"></div>
+  <div class="sh-acc"><button class="btn" type="submit" id="t-ok">Registrar pago</button></div>`:'<p>Primero agrega una cuenta bancaria en Mis cuentas.</p>'}
+ </form></div>`;
+ montosTj();
+ setTimeout(()=>$('#t-monto')?.focus(),50);
+}
+function montosTj(){
+ const c=cuenta(sheetTj),b=cuenta($('#t-cta')?.value),box=$('#t-montos');if(!c||!b||!box)return;
+ const cb=b.moneda||'DOP',ct=c.moneda||'DOP',v=$('#t-monto')?.value||'';
+ box.innerHTML=`<label for="t-monto">Monto</label><div class="monto sm"><span>${SIM[cb]}</span><input id="t-monto" inputmode="decimal" value="${esc(v)}" placeholder="0.00" autocomplete="off"></div>`+
+  (cb!==ct?`<label for="t-monto2" style="margin-top:12px">Monto que llega a ${esc(c.nombre)}</label><div class="monto sm"><span>${SIM[ct]}</span><input id="t-monto2" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>`:'');
+}
+const cerrarTj=()=>{$('#dlg').innerHTML='';sheetTj=null};
+async function registrarPagoTj(){
+ const c=cuenta(sheetTj);if(!c)return cerrarTj();
+ const err=$('#t-err');err.textContent='';
+ const b=cuenta($('#t-cta').value),m=parseMonto($('#t-monto').value),fecha=leerFecha('#t-fecha');
+ if(!b)return err.textContent='Elige la cuenta.';
+ if(isNaN(m)||m<=0){$('#t-monto').focus();return err.textContent='Escribe el monto.'}
+ let md=m;
+ if($('#t-monto2')){md=parseMonto($('#t-monto2').value);if(isNaN(md)||md<=0){$('#t-monto2').focus();return err.textContent='Escribe cuánto llegó a '+c.nombre+'.'}}
+ if(!fecha)return err.textContent='Escribe la fecha como DD/MM/AA.';
+ const ciclo=c.diaPago?fechaPagoTj(c.diaPago):null;
+ const mov={tipo:'transferencia',monto:m,fecha,cuenta:b.id,cuentaDestino:c.id,montoDestino:md,desc:'Pago de '+c.nombre,tarjetaPago:true,tarjetaCiclo:ciclo,creado:Date.now()};
+ $('#t-ok').disabled=true;
+ try{
+  await guardar('movs','m'+nuevoId(),mov);await aplicarMov(null,mov);S.ultCuenta=b.id;
+  if(ciclo&&c.pagoHecho!==ciclo)await parchar('cuentas',c.id,{pagoHecho:ciclo});
+  cerrarTj();const n=cuenta(c.id);toast('Pago registrado · deuda: '+fmt(n?n.balance:0,c.moneda));
+ }catch(e){err.textContent=msgError(e);$('#t-ok').disabled=false}
+}
+/* al borrar un pago de tarjeta: si era el único del ciclo, el ciclo vuelve a quedar pendiente */
+async function trasBorrarPagoTj(m){
+ if(!m.tarjetaPago||!m.tarjetaCiclo)return;
+ const c=cuenta(m.cuentaDestino);if(!c||c.pagoHecho!==m.tarjetaCiclo)return;
+ if(S.movs.some(x=>x.id!==m.id&&x.tarjetaPago&&x.cuentaDestino===c.id&&x.tarjetaCiclo===m.tarjetaCiclo))return;
+ await parchar('cuentas',c.id,{pagoHecho:null});
+}
+
+/* ---------- presupuesto: períodos ---------- */
+const FRECP={mensual:'Mensual',quincenal:'Quincenal',semanal:'Semanal'};
+const PORP={mensual:'por mes',quincenal:'por quincena',semanal:'por semana'};
+function periodoDe(frec,f){
+ const d=isoFecha(f),y=d.getFullYear(),m=d.getMonth(),ult=new Date(y,m+1,0).getDate();
+ if(frec==='semanal'){const l=new Date(d);l.setDate(d.getDate()-((d.getDay()+6)%7));const s=new Date(l);s.setDate(l.getDate()+6);return{frec,clave:iso(l),ini:iso(l),fin:iso(s)}}
+ if(frec==='quincenal'){const q1=d.getDate()<=15;return{frec,clave:y+'-'+pad(m+1)+'-Q'+(q1?1:2),ini:iso(new Date(y,m,q1?1:16)),fin:iso(new Date(y,m,q1?15:ult))}}
+ return{frec,clave:y+'-'+pad(m+1),ini:iso(new Date(y,m,1)),fin:iso(new Date(y,m,ult))};
+}
+const periodoActual=frec=>periodoDe(frec||'mensual',hoy());
+function periodoAnterior(frec){const d=isoFecha(periodoActual(frec).ini);d.setDate(d.getDate()-1);return periodoDe(frec||'mensual',iso(d))}
+function rangoTxt(p){
+ const a=isoFecha(p.ini),b=isoFecha(p.fin);
+ return a.getMonth()===b.getMonth()?a.getDate()+' al '+b.getDate()+' de '+MESES[b.getMonth()]:a.getDate()+' de '+MESES[a.getMonth()]+' al '+b.getDate()+' de '+MESES[b.getMonth()];
+}
+function nombrePeriodo(p){
+ const a=isoFecha(p.ini);
+ if(p.frec==='mensual')return MESES[a.getMonth()]+(a.getFullYear()!==new Date().getFullYear()?' de '+a.getFullYear():'');
+ return (p.frec==='quincenal'?'la quincena del ':'la semana del ')+rangoTxt(p);
+}
+function finTxt(p){const d=diasA(p.fin);return d<=0?'Termina hoy':d===1?'Termina mañana':'Faltan '+d+' días'}
+
+/* ---------- presupuesto: límites de gasto ---------- */
+const limite=id=>S.presupuestos.find(x=>x.id===id);
+const nombreLim=l=>l.tipo==='total'?'Límite total':(categoria(l.cat)?.nombre||'Categoría eliminada');
+/* lo gastado se calcula: solo gastos de la moneda del límite dentro del período (transferencias y pagos de tarjeta no cuentan) */
+const gastosLim=(l,p)=>S.movs.filter(m=>m.tipo==='gasto'&&m.fecha&&m.fecha>=p.ini&&m.fecha<=p.fin&&monedaMov(m)===(l.moneda||'DOP')&&(l.tipo==='total'||m.cat===l.cat));
+const gastadoLim=(l,p)=>r2(gastosLim(l,p).reduce((a,m)=>a+(+m.monto||0),0));
+function estadoLim(l,p){p=p||periodoActual(l.frecuencia);const g=gastadoLim(l,p),t=+l.monto||0,pct=t?g/t*100:0;return{p,g,t,pct,queda:r2(t-g)}}
+const claseMeter=pct=>pct>100?'alto':pct>=80?'medio':'';
+const ordenLim=(a,b)=>(a.tipo==='total'?0:1)-(b.tipo==='total'?0:1)||(a.moneda||'DOP').localeCompare(b.moneda||'DOP')||nombreLim(a).localeCompare(nombreLim(b),'es',{sensitivity:'base'});
+const textoLim=(e,cur)=>`Gastado ${fmt(e.g,cur)} de ${fmt(e.t,cur)} · `+(e.queda>=0?'Quedan '+fmt(e.queda,cur):'Te pasaste por '+fmt(-e.queda,cur));
+function itemLim(l){
+ const e=estadoLim(l),cur=l.moneda||'DOP';
+ return `<div class="item"><button class="item-main" data-act="ver-limite" data-id="${l.id}" aria-label="Ver ${esc(nombreLim(l))}"><span class="ic ${l.tipo==='total'?'tj':'pg'}">${ICON.limite}</span><span class="t"><b>${esc(nombreLim(l))}</b><span>${FRECP[l.frecuencia]||'Mensual'} · ${SIM[cur]} <span class="badge ${e.pct>100?'b-ox':'b-gris'}">${finTxt(e.p)}</span></span><div class="meter ancho lim"><i class="${claseMeter(e.pct)}" style="width:${Math.min(100,e.pct).toFixed(1)}%"></i></div><span class="lim-txt num">${textoLim(e,cur)}</span></span>
+ <span class="r"><strong class="num ${e.pct>100?'neg':''}">${Math.round(e.pct)}%</strong></span></button></div>`;
+}
+/* sobrante del período que terminó: el del límite total o, si no hay, la suma de lo que sobró en cada categoría */
+function sobrantes(){
+ const out=[],desc=S.perfil.sobrantesDescartados||[],grupos={};
+ S.presupuestos.forEach(l=>{const k=(l.frecuencia||'mensual')+'|'+(l.moneda||'DOP');(grupos[k]=grupos[k]||[]).push(l)});
+ for(const k in grupos){
+  const [frec,cur]=k.split('|'),p=periodoAnterior(frec),ini=isoFecha(periodoActual(frec).ini).getTime();
+  const ls=grupos[k].filter(l=>(l.creado||0)<ini);if(!ls.length)continue;
+  const tot=ls.find(l=>l.tipo==='total');
+  const s=r2(tot?Math.max(0,(+tot.monto||0)-gastadoLim(tot,p)):ls.reduce((a,l)=>a+Math.max(0,(+l.monto||0)-gastadoLim(l,p)),0));
+  const clave=p.clave+(cur==='USD'?'-USD':'');
+  if(s>0&&!desc.includes(clave))out.push({clave,p,cur,monto:s});
+ }
+ return out;
+}
+async function descartarSobrante(clave){const a=(S.perfil.sobrantesDescartados||[]).filter(x=>x!==clave);a.push(clave);await guardarPerfil({sobrantesDescartados:a.slice(-60)})}
+
+/* ---------- presupuesto: metas de ahorro ---------- */
+const meta=id=>S.metas.find(x=>x.id===id);
+const aportesMeta=id=>S.movs.filter(m=>m.meta===id);
+const ahorradoMeta=g=>r2(aportesMeta(g.id).reduce((a,m)=>a+(m.tipo==='transferencia'?(m.montoDestino??m.monto):(+m.monto||0)),0));
+const monedaMeta=g=>cuenta(g.cuentaAhorro)?.moneda||g.moneda||'DOP';
+const cumplida=g=>g.tipo==='objetivo'&&(+g.objetivo||0)>0&&ahorradoMeta(g)>=(+g.objetivo)-0.004;
+function sigAporte(f,frec,dia){
+ const d=isoFecha(f);
+ if(frec==='semanal'){d.setDate(d.getDate()+7);return iso(d)}
+ if(frec==='quincenal')return d.getDate()<=15?iso(new Date(d.getFullYear(),d.getMonth()+1,0)):iso(new Date(d.getFullYear(),d.getMonth()+1,15));
+ return siguiente(f,'mensual',dia);
+}
+/* primera fecha de aporte desde hoy (hoy incluido) */
+function primerAporte(frec,dia,dow){
+ const h=new Date();h.setHours(0,0,0,0);const y=h.getFullYear(),m=h.getMonth();
+ if(frec==='quincenal')return h.getDate()<=15?iso(new Date(y,m,15)):iso(new Date(y,m+1,0));
+ if(frec==='semanal'){const f=isoFecha(ocurrencia('semanal',0,0,dow));if(f<h)f.setDate(f.getDate()+7);return iso(f)}
+ const f=new Date(y,m,Math.min(dia,new Date(y,m+1,0).getDate()));return f<h?siguiente(iso(f),'mensual',dia):iso(f);
+}
+/* cuántas fechas de aporte quedan desde "desde" hasta "hasta" (ambas incluidas) */
+function periodosHasta(g,desde,hasta){let n=0,f=desde;while(f<=hasta&&n<2000){n++;f=sigAporte(f,g.frecuencia,g.dia)}return n}
+function sugeridoMeta(g){
+ if(g.tipo==='fijo')return r2(+g.aporteFijo||0);
+ const falta=Math.max(0,(+g.objetivo||0)-ahorradoMeta(g));if(!falta)return 0;
+ const desde=g.proximo||hoy(),n=Math.max(1,periodosHasta(g,desde,g.fechaMeta||desde));
+ return Math.ceil(falta/n*100)/100;
+}
+const LARGO={mensual:30.44,quincenal:15.22,semanal:7};
+/* al ritmo actual: lo ahorrado entre los períodos que han pasado desde que se creó la meta */
+function textoRitmo(g){
+ if(g.tipo!=='objetivo'||!g.fechaMeta)return'';
+ const ah=ahorradoMeta(g),falta=(+g.objetivo||0)-ah,cur=monedaMeta(g),por=PORP[g.frecuencia]||'por mes';
+ if(falta<=0)return'';
+ if(!ah)return 'Aporte sugerido: '+fmt(sugeridoMeta(g),cur)+' '+por;
+ const dias=Math.max(0,(Date.now()-(g.creado||Date.now()))/864e5),pasados=Math.max(1,Math.ceil(dias/LARGO[g.frecuencia||'mensual'])),ritmo=ah/pasados;
+ const k=Math.min(2000,Math.ceil(falta/ritmo));let f=g.proximo||hoy();for(let i=1;i<k;i++)f=sigAporte(f,g.frecuencia,g.dia);
+ return f<=g.fechaMeta?'Al ritmo actual llegas el '+isoADmy(f):'Vas atrasada: necesitas '+fmt(sugeridoMeta(g),cur)+' '+por;
+}
+function etiquetaAporte(f){
+ const d=diasA(f);
+ if(d<0)return `<span class="badge b-ox">Atrasado ${-d===1?'1 día':-d+' días'}</span>`;
+ return `<span class="badge ${d<=3?'b-ox':'b-dur'}">${d===0?'toca hoy':d===1?'toca mañana':'toca en '+d+' días'}</span>`;
+}
+function estadoMeta(g){
+ if(cumplida(g))return '<span class="badge b-azul">✓ Cumplida</span>';
+ if(!g.proximo)return'';
+ if(diasA(g.proximo)<=AV())return etiquetaAporte(g.proximo);
+ const u=g.ultimoAporte;
+ if(u&&u.estado==='saltado')return `<span class="badge b-gris">Saltado · próximo ${isoADmy(g.proximo)}</span>`;
+ if(u)return `<span class="badge b-azul">✓ Aportado · próximo ${isoADmy(g.proximo)}</span>`;
+ return `<span class="badge b-gris">Próximo aporte ${isoADmy(g.proximo)}</span>`;
+}
+function progresoMeta(g){
+ const cur=monedaMeta(g),ah=ahorradoMeta(g);
+ if(g.tipo!=='objetivo')return `<span class="lim-txt num">Ahorrado ${fmt(ah,cur)}</span>`;
+ const pct=(+g.objetivo||0)?Math.min(100,ah/g.objetivo*100):0,r=textoRitmo(g);
+ return `<div class="meter ancho"><i style="width:${pct.toFixed(1)}%"></i></div><span class="lim-txt num">${fmt(ah,cur)} de ${fmt(g.objetivo,cur)} · ${Math.floor(pct)}%</span>${r?`<span class="lim-txt ${r.startsWith('Vas')?'atr':''}">${r}</span>`:''}`;
+}
+function itemMeta(g){
+ const cur=monedaMeta(g),ok=cumplida(g),ca=cuenta(g.cuentaAhorro),obj=g.tipo==='objetivo';
+ const sub=[FRECP[g.frecuencia]||'Mensual',ca?ca.nombre:'Cuenta eliminada'].join(' · ');
+ return `<div class="item"><button class="item-main" data-act="ver-meta" data-id="${g.id}" aria-label="Ver ${esc(g.nombre)}"><span class="ic cb">${ICON.meta}</span><span class="t"><b>${esc(g.nombre)}</b><span>${esc(sub)}</span><span>${estadoMeta(g)}</span>${progresoMeta(g)}</span>
+ ${ok?'':`<span class="r"><strong class="num">${fmt(sugeridoMeta(g),cur)}</strong><small>${obj?'sugerido ':''}${PORP[g.frecuencia]||'por mes'}</small></span>`}</button>${ok?'':`<div class="acc-pago"><button class="btn sec2 btn-mini" data-act="meta-saltar" data-id="${g.id}" aria-label="Saltar este aporte a ${esc(g.nombre)}">Saltar</button><button class="reg txt" data-act="aportar" data-id="${g.id}" aria-label="Aportar a ${esc(g.nombre)}">Aportar</button></div>`}</div>`;
+}
+async function saltarAporte(id){
+ const g=meta(id);if(!g||!g.proximo)return;
+ const antes={proximo:g.proximo,ultimoAporte:g.ultimoAporte??null},prox=sigAporte(g.proximo,g.frecuencia,g.dia);
+ try{await guardar('metas',g.id,{...sinId(g),proximo:prox,ultimoAporte:{mov:null,periodo:g.proximo,estado:'saltado'}});
+  toast('Saltado · próximo: '+isoADmy(prox),'Deshacer',async()=>{const q=meta(id);if(q){try{await guardar('metas',q.id,{...sinId(q),...antes});toast('Listo, se deshizo')}catch(err){toast(msgError(err))}}})}
+ catch(err){toast(msgError(err))}
+}
+
+/* ---------- ventanita para aportar (también "Pasar a ahorro") ---------- */
+let sheetApo=null;
+function abrirAportar(id,sob){
+ const activas=S.metas.filter(g=>!cumplida(g)).sort(porNombre);
+ if(!activas.length){toast('Primero crea una meta de ahorro');S.presTab='ahorro';irA('nueva-meta');return}
+ const g=id?meta(id):(activas.find(x=>monedaMeta(x)===sob.cur)||activas[0]);if(!g)return;
+ sheetApo={meta:g.id,sob:sob||null};
+ const sub=sob?'Sobrante de '+nombrePeriodo(sob.p):g.proximo?'Toca el '+isoADmy(g.proximo):'';
+ $('#dlg').innerHTML=`<div class="modal sheet" role="dialog" aria-modal="true" aria-label="${sob?'Pasar a ahorro':'Aportar a '+esc(g.nombre)}"><form class="card" id="f-aporte" novalidate>
+  <div class="sh-head"><div><h2>${sob?'Pasar a ahorro':'Aportar a '+esc(g.nombre)}</h2><p>${esc(sub)}${!sob&&g.proximo?' · '+etiquetaAporte(g.proximo):''}</p></div><button type="button" class="ico" data-s="cerrar" aria-label="Cerrar">${xIcon}</button></div>
+  <div class="campos">
+   ${sob?`<div class="campo full"><label for="a-meta">Meta</label><select id="a-meta">${activas.map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${esc(x.nombre)} · ${SIM[monedaMeta(x)]}</option>`).join('')}</select></div>`:''}
+   <div class="campo full" id="a-origen"></div>
+   <div class="campo full" id="a-montos"></div>
+   <div class="campo full"><label for="a-fecha">Fecha</label>${campoFecha('a-fecha',hoy())}</div>
+  </div><div class="msg-err" id="a-err"></div>
+  <div class="sh-acc"><button class="btn" type="submit" id="a-ok">Aportar</button></div>
+  <p class="sh-nota">Se registra como transferencia a tu cuenta de ahorro: no cuenta como gasto.</p>
+ </form></div>`;
+ origenApo(true);
+ setTimeout(()=>$('#a-monto')?.focus(),50);
+}
+const metaApo=()=>meta($('#a-meta')?.value||sheetApo?.meta);
+function origenApo(inicial){
+ const g=metaApo(),box=$('#a-origen');if(!g||!box)return;
+ const md=monedaMeta(g),ls=S.cuentas.filter(c=>c.tipo==='banco'&&c.id!==g.cuentaAhorro).sort((a,b)=>((a.moneda||'DOP')===md?0:1)-((b.moneda||'DOP')===md?0:1)||porNombre(a,b)),prev=$('#a-cta')?.value;
+ const sel=ls.some(c=>c.id===prev)&&!inicial?prev:ls.some(c=>c.id===g.cuentaOrigen)?g.cuentaOrigen:ls.some(c=>c.id===S.ultCuenta&&(c.moneda||'DOP')===md)?S.ultCuenta:(ls[0]?.id||'');
+ box.innerHTML=ls.length?`<label for="a-cta">Desde</label><select id="a-cta">${ls.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nombre)} · ${SIM[c.moneda||'DOP']}</option>`).join('')}</select>`:'<p class="muted" style="margin:0">Necesitas otra cuenta bancaria para aportar desde ella.</p>';
+ montosApo(inicial);
+}
+function montosApo(inicial){
+ const g=metaApo(),o=cuenta($('#a-cta')?.value),box=$('#a-montos'),d=cuenta(g?.cuentaAhorro);if(!box)return;
+ if(!g||!o||!d){box.innerHTML='';return}
+ const co=o.moneda||'DOP',cd=d.moneda||'DOP',sug=sheetApo.sob?sheetApo.sob.monto:sugeridoMeta(g);
+ const v1=inicial?(co===cd&&sug?sug.toFixed(2):''):($('#a-monto')?.value||''),v2=inicial||!$('#a-monto2')?(sug?sug.toFixed(2):''):$('#a-monto2').value;
+ box.innerHTML=`<label for="a-monto">Monto</label><div class="monto sm"><span>${SIM[co]}</span><input id="a-monto" inputmode="decimal" value="${esc(v1)}" placeholder="0.00" autocomplete="off"></div>`+
+  (co!==cd?`<label for="a-monto2" style="margin-top:12px">Monto que llega a ${esc(d.nombre)}</label><div class="monto sm"><span>${SIM[cd]}</span><input id="a-monto2" inputmode="decimal" value="${esc(v2)}" placeholder="0.00" autocomplete="off"></div>`:'');
+}
+const cerrarApo=()=>{$('#dlg').innerHTML='';sheetApo=null};
+async function registrarAporte(){
+ const g=metaApo();if(!g)return cerrarApo();
+ const err=$('#a-err');err.textContent='';
+ const o=cuenta($('#a-cta')?.value),d=cuenta(g.cuentaAhorro);
+ if(!d)return err.textContent='La cuenta de ahorro de esta meta ya no existe. Edita la meta.';
+ if(!o)return err.textContent='Elige la cuenta de donde sale el dinero.';
+ const m=parseMonto($('#a-monto').value),fecha=leerFecha('#a-fecha');
+ if(isNaN(m)||m<=0){$('#a-monto').focus();return err.textContent='Escribe el monto.'}
+ let md=m;
+ if($('#a-monto2')){md=parseMonto($('#a-monto2').value);if(isNaN(md)||md<=0){$('#a-monto2').focus();return err.textContent='Escribe cuánto llegó a '+d.nombre+'.'}}
+ if(!fecha)return err.textContent='Escribe la fecha como DD/MM/AA.';
+ const sob=sheetApo.sob,mov={tipo:'transferencia',monto:m,fecha,cuenta:o.id,cuentaDestino:d.id,montoDestino:md,desc:'Aporte a '+g.nombre,meta:g.id,creado:Date.now()};
+ $('#a-ok').disabled=true;
+ try{
+  const id='m'+nuevoId();await guardar('movs',id,mov);await aplicarMov(null,mov);S.ultCuenta=o.id;
+  let prox='';
+  /* el aporte normal cubre el período que toca; el sobrante es extra y no mueve el calendario */
+  if(!sob&&g.proximo){const q=meta(g.id);prox=sigAporte(q.proximo,q.frecuencia,q.dia);await guardar('metas',q.id,{...sinId(q),proximo:prox,ultimoAporte:{mov:id,periodo:q.proximo,estado:'aportado'}})}
+  if(sob)await descartarSobrante(sob.clave);
+  cerrarApo();const q=meta(g.id);
+  toast(q&&cumplida(q)?'¡Meta cumplida! · '+g.nombre:prox?'Aporte registrado · próximo: '+isoADmy(prox):'Aporte registrado · '+g.nombre);
+ }catch(e){err.textContent=msgError(e);$('#a-ok').disabled=false}
+}
+document.addEventListener('change',e=>{if(['f-mdia','f-mdow','f-mahorro'].includes(e.target.id)||e.target.closest&&e.target.closest('#f-meta .fecha'))ajustarMetaForm();if(e.target.id==='f-lmoneda')ajustarLimForm()});
+document.addEventListener('input',e=>{if(['f-mobj','f-mfecha'].includes(e.target.id))ajustarMetaForm()});
+$('#dlg').addEventListener('submit',e=>{if(e.target.id==='f-tjpago'){e.preventDefault();registrarPagoTj()}else if(e.target.id==='f-aporte'){e.preventDefault();registrarAporte()}});
+$('#dlg').addEventListener('click',e=>{if(!sheetTj&&!sheetApo)return;const b=e.target.closest('[data-s]');if((b&&b.dataset.s==='cerrar')||e.target.classList.contains('sheet')){sheetTj?cerrarTj():cerrarApo()}});
+$('#dlg').addEventListener('change',e=>{if(e.target.id==='t-cta')montosTj();if(e.target.id==='a-meta')origenApo(false);if(e.target.id==='a-cta')montosApo(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheetTj)cerrarTj();if(sheetApo)cerrarApo()}});
+
+/* ---------- presupuesto: pantallas ---------- */
+function vPresupuesto(){
+ const t=S.presTab,lims=S.presupuestos.slice(),act=S.metas.filter(g=>!cumplida(g)),hech=S.metas.filter(cumplida);
+ let cuerpo;
+ if(t==='gastos'){
+  cuerpo=['mensual','quincenal','semanal'].map(f=>{const ls=lims.filter(l=>(l.frecuencia||'mensual')===f).sort(ordenLim);if(!ls.length)return'';const p=periodoActual(f);
+   return `<section class="grupo"><h2>${FRECP[f]} <span class="badge b-gris">${rangoTxt(p)}</span></h2><div class="lista">${ls.map(itemLim).join('')}</div></section>`}).join('');
+  if(!lims.length)cuerpo='<div class="card vacio"><b>Sin límites de gasto</b>Pon un tope por categoría (por ejemplo, Comida fuera) o un total para todo lo que gastas en el mes, la quincena o la semana.</div>';
+ }else{
+  const grupo=(titulo,ls)=>ls.length?`<section class="grupo"><h2>${titulo} <span class="badge b-gris">${ls.length}</span></h2><div class="lista">${ls.map(itemMeta).join('')}</div></section>`:'';
+  cuerpo=grupo('En curso',act.sort((a,b)=>(a.proximo||'9').localeCompare(b.proximo||'9')))+grupo('Cumplidas',hech.sort(porNombre));
+  if(!S.metas.length)cuerpo='<div class="card vacio"><b>Sin metas de ahorro</b>Crea una meta con monto y fecha (por ejemplo, un fondo de emergencia) o un aporte fijo cada mes, quincena o semana.</div>';
+ }
+ return `<div class="head"><div><h1>Presupuesto</h1><p>${t==='gastos'?'Cuánto quieres gastar como máximo.':'Lo que vas apartando para tus metas.'}</p></div><a class="btn" href="#${t==='gastos'?'nuevo-limite':'nueva-meta'}">${ICON.mas}${t==='gastos'?'Nuevo límite':'Nueva meta'}</a></div>
+ <div class="pills" role="tablist"><button class="pill ${t==='gastos'?'on':''}" data-act="pres-tab" data-t="gastos">Gastos <i>${lims.length}</i></button><button class="pill ${t==='ahorro'?'on':''}" data-act="pres-tab" data-t="ahorro">Ahorro <i>${act.length}</i></button></div>
+ ${!todoCargado()&&!lims.length&&!S.metas.length?cargandoHTML:cuerpo}`;
+}
+function movsListaHTML(ms,vacio,lado){
+ if(!ms.length)return `<p class="muted" style="margin:4px 0 0">${vacio}</p>`;
+ return ms.slice().sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0)).map(m=>{const f=fechaCorta(m.fecha),c=lado==='o'?cuenta(m.cuenta):null,ca=categoria(m.cat);
+  const sub=lado==='o'?esc(c?c.nombre:'Cuenta eliminada'):esc(ca?ca.nombre:'Sin categoría')+' · '+esc(cuenta(m.cuenta)?.nombre||'Cuenta eliminada');
+  const monto=lado==='o'?`<span class="m num tr">${fmt(m.montoDestino??m.monto,cuenta(m.cuentaDestino)?.moneda||monedaMov(m))}</span>`:`<span class="m num">−${fmt(m.monto,monedaMov(m))}${m.monedaOrig==='USD'?`<small>${fmt(m.montoOrig,'USD')}</small>`:''}</span>`;
+  return `<button class="mov" data-act="editar-mov" data-id="${m.id}"><span class="f"><b>${f.d}</b><small>${f.m}</small></span><span class="t"><b>${esc(descPlano(m))}</b><span>${sub}</span></span>${monto}</button>`}).join('');
+}
+function vLimite(l){
+ const e=estadoLim(l),cur=l.moneda||'DOP',ms=gastosLim(l,e.p);
+ return `<div class="head"><div><h1>${esc(nombreLim(l))}</h1><p>${FRECP[l.frecuencia]||'Mensual'} · ${cur==='USD'?'Dólares (US$)':'Pesos (RD$)'}</p></div></div>
+ <section class="card form lim-det"><div class="lim-top"><span class="badge b-gris">${rangoTxt(e.p)}</span><span class="badge ${e.pct>100?'b-ox':'b-dur'}">${finTxt(e.p)}</span></div>
+  <div class="lim-big num ${e.pct>100?'neg':''}">${Math.round(e.pct)}%</div>
+  <div class="meter ancho lim grande"><i class="${claseMeter(e.pct)}" style="width:${Math.min(100,e.pct).toFixed(1)}%"></i></div>
+  <p class="lim-txt num">${textoLim(e,cur)}</p>
+  <div class="acciones"><button class="btn" data-act="editar-limite" data-id="${l.id}">${ICON.lapiz}Editar</button><a class="btn sec2" href="#presupuesto">Volver</a><span class="sp"></span><button type="button" class="btn del" data-act="borrar-limite" data-id="${l.id}">${ICON.basura}Eliminar</button></div></section>
+ <section class="card form" style="margin-top:16px"><h2 style="margin-bottom:6px">Gastos del período <span class="badge b-gris">${ms.length}</span></h2><div class="lst">${movsListaHTML(ms,'Todavía no hay gastos en este período.','g')}</div></section>`;
+}
+function vLimiteForm(l){
+ const ed=!!l,v=l||{tipo:'categoria',frecuencia:'mensual',moneda:MONP()},num=x=>x===undefined||x===null||x===''?'':r2(x).toFixed(2);
+ return `<div class="head"><div><h1>${ed?'Editar límite':'Nuevo límite'}</h1></div></div>
+ <form class="card form" id="f-limite" novalidate><div class="campos">
+  <div class="campo full"><div class="seg" id="f-ltipo"><button type="button" data-t="categoria" class="${v.tipo!=='total'?'on':''}">Por categoría</button><button type="button" data-t="total" class="${v.tipo==='total'?'on':''}">Total del período</button></div></div>
+  <div class="campo full solo-cat"><label for="f-lcat">Categoría de gasto</label><select id="f-lcat"><option value="">Elige una categoría</option>${S.cats.filter(c=>c.tipo==='gasto').sort(porNombre).map(c=>`<option value="${c.id}" ${c.id===v.cat?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+  <div class="campo"><label for="f-lmonto">Límite</label><input id="f-lmonto" inputmode="decimal" value="${num(v.monto)}" placeholder="0.00" autocomplete="off"></div>
+  <div class="campo"><label for="f-lmoneda">Moneda</label><select id="f-lmoneda"><option value="DOP" ${v.moneda!=='USD'?'selected':''}>Pesos (RD$)</option><option value="USD" ${v.moneda==='USD'?'selected':''}>Dólares (US$)</option></select></div>
+  <div class="campo full"><label>Frecuencia</label><div class="seg" id="f-lfrec">${Object.entries(FRECP).map(([k,t])=>`<button type="button" data-f="${k}" class="${(v.frecuencia||'mensual')===k?'on':''}">${t}</button>`).join('')}</div></div>
+  <p class="nota full" id="h-lfrec"></p>
+ </div><div class="msg-err" id="f-err"></div>
+ <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#${ed?'limite':'presupuesto'}">Cancelar</a></div></form>`;
+}
+const HFREC={mensual:'Del 1 al último día del mes.',quincenal:'Del 1 al 15 y del 16 al último día del mes.',semanal:'De lunes a domingo.'};
+function ajustarLimForm(){
+ const f=$('#f-limite');if(!f)return;
+ const tipo=$('#f-ltipo .on')?.dataset.t||'categoria',fr=$('#f-lfrec .on')?.dataset.f||'mensual';
+ f.querySelectorAll('.solo-cat').forEach(e=>e.hidden=tipo!=='categoria');
+ $('#h-lfrec').textContent=HFREC[fr]+' Cuentan solo los gastos en '+($('#f-lmoneda').value==='USD'?'dólares':'pesos')+'; las transferencias y los pagos de tarjeta no cuentan.';
+}
+async function guardarLimite(f){
+ const ed=S.vista==='editar-limite',err=$('#f-err');
+ f.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
+ const malo=(id,t)=>{$(id).classList.add('err');$(id).focus();err.textContent=t};
+ const tipo=$('#f-ltipo .on')?.dataset.t||'categoria',cat=tipo==='categoria'?$('#f-lcat').value:'',monto=parseMonto($('#f-lmonto').value),moneda=$('#f-lmoneda').value,frecuencia=$('#f-lfrec .on')?.dataset.f||'mensual';
+ if(tipo==='categoria'&&!categoria(cat))return malo('#f-lcat','Elige la categoría.');
+ if(isNaN(monto)||monto<=0)return malo('#f-lmonto','Escribe un monto mayor que cero.');
+ const otro=S.presupuestos.find(l=>l.id!==(ed?S.editLim:'')&&l.tipo===tipo&&(l.frecuencia||'mensual')===frecuencia&&(l.moneda||'DOP')===moneda&&(tipo==='total'||l.cat===cat));
+ if(otro){err.textContent=tipo==='total'?'Ya tienes un límite total '+FRECP[frecuencia].toLowerCase()+' en '+SIM[moneda]+'.':'Ya tienes un límite '+FRECP[frecuencia].toLowerCase()+' en '+SIM[moneda]+' para esa categoría.';return}
+ const data={tipo,cat,moneda,monto,frecuencia};
+ try{
+  if(ed){const l=limite(S.editLim);await guardar('presupuestos',l.id,{...sinId(l),...data});toast('Cambios guardados');irA('limite')}
+  else{await guardar('presupuestos','p'+nuevoId(),{...data,creado:Date.now()});toast('Límite guardado');S.presTab='gastos';irA('presupuesto')}
+ }catch(e){err.textContent=msgError(e)}
+}
+function vMeta(g){
+ const cur=monedaMeta(g),ok=cumplida(g),ca=cuenta(g.cuentaAhorro),co=cuenta(g.cuentaOrigen),obj=g.tipo==='objetivo';
+ const fila=(l,v)=>v?`<div class="dt-f"><dt>${l}</dt><dd>${v}</dd></div>`:'';
+ const cuando=g.frecuencia==='quincenal'?'Días 15 y último del mes':g.frecuencia==='semanal'?'Cada '+DSEM[g.dow??1]:'Día '+(g.dia||1)+' de cada mes';
+ return `<div class="head"><div><h1>${esc(g.nombre)}</h1><p>${obj?'Meta de '+fmt(g.objetivo,cur)+' para el '+isoADmy(g.fechaMeta):'Aporte fijo de '+fmt(g.aporteFijo,cur)+' '+(PORP[g.frecuencia]||'por mes')}</p></div>${ok?'':`<button class="btn" data-act="aportar" data-id="${g.id}">Aportar</button>`}</div>
+ <section class="card form lim-det">
+  <div class="lim-top">${estadoMeta(g)}</div>
+  <div class="lim-big num">${fmt(ahorradoMeta(g),cur)}</div>
+  ${obj?progresoMeta(g):'<p class="lim-txt">Ahorrado hasta hoy</p>'}
+  <dl class="dt" style="margin-top:16px">
+   ${fila(obj?'Aporte sugerido':'Aporte',ok?'':`<span class="num">${fmt(sugeridoMeta(g),cur)}</span> ${PORP[g.frecuencia]||'por mes'}`)}
+   ${fila('Frecuencia',FRECP[g.frecuencia]||'Mensual')}
+   ${fila('Día de aporte',cuando)}
+   ${ok?'':fila('Próximo aporte',g.proximo?isoADmy(g.proximo):'')}
+   ${fila('Cuenta de ahorro',esc(ca?ca.nombre+' · '+SIM[ca.moneda||'DOP']:'Cuenta eliminada'))}
+   ${fila('Sale de',co?esc(co.nombre+' · '+SIM[co.moneda||'DOP']):'')}
+  </dl>
+  <div class="acciones"><button class="btn" data-act="editar-meta" data-id="${g.id}">${ICON.lapiz}Editar</button><a class="btn sec2" href="#presupuesto">Volver</a><span class="sp"></span><button type="button" class="btn del" data-act="borrar-meta" data-id="${g.id}">${ICON.basura}Eliminar</button></div></section>
+ <section class="card form" style="margin-top:16px"><h2 style="margin-bottom:6px">Aportes <span class="badge b-gris">${aportesMeta(g.id).length}</span></h2><div class="lst">${movsListaHTML(aportesMeta(g.id),'Todavía no hay aportes.','o')}</div></section>`;
+}
+function vMetaForm(g){
+ const ed=!!g,v=g||{tipo:'objetivo',frecuencia:'quincenal'},num=x=>x===undefined||x===null||x===''?'':r2(x).toFixed(2);
+ const bancos=S.cuentas.filter(c=>c.tipo==='banco').sort(porNombre),h=new Date();
+ const dia=v.dia||h.getDate(),dow=v.dow??h.getDay();
+ if(!bancos.length)return `<div class="head"><div><h1>Nueva meta</h1></div></div><div class="card vacio"><b>Primero agrega una cuenta bancaria</b>La meta necesita una cuenta de ahorro donde guardar los aportes.<div style="margin-top:16px"><a class="btn" href="#agregar-cuenta">Agregar cuenta</a></div></div>`;
+ const opts=(sel,vacia)=>(vacia?`<option value="">${vacia}</option>`:'')+bancos.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nombre)} · ${SIM[c.moneda||'DOP']}</option>`).join('');
+ return `<div class="head"><div><h1>${ed?'Editar meta':'Nueva meta'}</h1></div></div>
+ <form class="card form" id="f-meta" novalidate><div class="campos">
+  <div class="campo full"><div class="seg" id="f-mtipo"><button type="button" data-t="objetivo" class="${v.tipo!=='fijo'?'on':''}">Con monto y fecha</button><button type="button" data-t="fijo" class="${v.tipo==='fijo'?'on':''}">Aporte fijo</button></div></div>
+  <div class="campo full"><label for="f-mnombre">¿Para qué ahorras?</label><input id="f-mnombre" value="${esc(v.nombre)}" placeholder="Ej.: Fondo de emergencia" autocomplete="off"></div>
+  <div class="campo"><label for="f-mahorro">Cuenta de ahorro</label><select id="f-mahorro">${opts(v.cuentaAhorro||bancos[0].id)}</select></div>
+  <div class="campo"><label for="f-morigen">Sale de (opcional)</label><select id="f-morigen">${opts(v.cuentaOrigen,'Elegir al aportar')}</select></div>
+  <div class="campo solo-obj"><label for="f-mobj">Monto objetivo</label><div class="monto sm"><span class="f-msim">RD$</span><input id="f-mobj" inputmode="decimal" value="${num(v.objetivo)}" placeholder="0.00" autocomplete="off"></div></div>
+  <div class="campo solo-obj"><label for="f-mfecha">Para el</label>${campoFecha('f-mfecha',v.fechaMeta||'')}</div>
+  <div class="campo solo-fijo"><label for="f-mfijo">Aporte fijo</label><div class="monto sm"><span class="f-msim">RD$</span><input id="f-mfijo" inputmode="decimal" value="${num(v.aporteFijo)}" placeholder="0.00" autocomplete="off"></div></div>
+  <div class="campo full"><label>Frecuencia</label><div class="seg" id="f-mfrec">${Object.entries(FRECP).map(([k,t])=>`<button type="button" data-f="${k}" class="${(v.frecuencia||'quincenal')===k?'on':''}">${t}</button>`).join('')}</div></div>
+  <div class="campo f-mensual"><label for="f-mdia">Día de aporte</label><select id="f-mdia">${Array.from({length:31},(_,i)=>i+1).map(i=>`<option value="${i}" ${i===dia?'selected':''}>${i}</option>`).join('')}</select></div>
+  <div class="campo f-semanal"><label for="f-mdow">Día de la semana</label><select id="f-mdow">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===dow?'selected':''}>${DSEM[i][0].toUpperCase()+DSEM[i].slice(1)}</option>`).join('')}</select></div>
+  <p class="nota full" id="h-meta"></p>
+ </div><div class="msg-err" id="f-err"></div>
+ <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#${ed?'meta':'presupuesto'}">Cancelar</a></div></form>`;
+}
+const leerMetaForm=()=>({tipo:$('#f-mtipo .on')?.dataset.t||'objetivo',frecuencia:$('#f-mfrec .on')?.dataset.f||'quincenal',dia:+$('#f-mdia').value,dow:+$('#f-mdow').value,cuentaAhorro:$('#f-mahorro').value});
+function proximoMetaForm(d){
+ const g=S.vista==='editar-meta'?meta(S.editMeta):null;
+ if(g&&g.proximo&&g.frecuencia===d.frecuencia&&(d.frecuencia==='quincenal'||(d.frecuencia==='semanal'?g.dow===d.dow:g.dia===d.dia)))return g.proximo;
+ return primerAporte(d.frecuencia,d.dia,d.dow);
+}
+function ajustarMetaForm(){
+ const f=$('#f-meta');if(!f)return;
+ const d=leerMetaForm(),cur=cuenta(d.cuentaAhorro)?.moneda||'DOP';
+ f.querySelectorAll('.solo-obj').forEach(e=>e.hidden=d.tipo!=='objetivo');
+ f.querySelectorAll('.solo-fijo').forEach(e=>e.hidden=d.tipo!=='fijo');
+ f.querySelectorAll('.f-mensual').forEach(e=>e.hidden=d.frecuencia!=='mensual');
+ f.querySelectorAll('.f-semanal').forEach(e=>e.hidden=d.frecuencia!=='semanal');
+ f.querySelectorAll('.f-msim').forEach(e=>e.textContent=SIM[cur]);
+ const prox=proximoMetaForm(d);let t=(d.frecuencia==='quincenal'?'Aportas los días 15 y el último día de cada mes. ':'')+'Próximo aporte: '+isoADmy(prox)+'.';
+ if(d.tipo==='objetivo'){const obj=parseMonto($('#f-mobj').value),fm=leerFecha('#f-mfecha');
+  if(obj>0&&fm){const g0=S.vista==='editar-meta'?meta(S.editMeta):null,tmp={...(g0||{}),id:g0?g0.id:'_',tipo:'objetivo',objetivo:obj,fechaMeta:fm,frecuencia:d.frecuencia,dia:d.dia,proximo:prox};t+=' Aporte sugerido: '+fmt(sugeridoMeta(tmp),cur)+' '+PORP[d.frecuencia]+'.'}}
+ $('#h-meta').textContent=t;
+}
+async function guardarMeta(f){
+ const ed=S.vista==='editar-meta',err=$('#f-err');
+ f.querySelectorAll('.err').forEach(e=>e.classList.remove('err'));
+ const malo=(id,t)=>{$(id).classList.add('err');$(id).focus();err.textContent=t};
+ const d=leerMetaForm(),nombre=$('#f-mnombre').value.trim(),origen=$('#f-morigen').value,ca=cuenta(d.cuentaAhorro);
+ if(!nombre)return malo('#f-mnombre','Escribe para qué ahorras.');
+ if(!ca)return malo('#f-mahorro','Elige la cuenta de ahorro.');
+ if(origen&&origen===d.cuentaAhorro)return malo('#f-morigen','La cuenta de origen tiene que ser distinta de la de ahorro.');
+ const data={tipo:d.tipo,nombre,cuentaAhorro:d.cuentaAhorro,cuentaOrigen:origen||null,moneda:ca.moneda||'DOP',objetivo:null,fechaMeta:null,aporteFijo:null,frecuencia:d.frecuencia,dia:d.frecuencia==='mensual'?d.dia:null,dow:d.frecuencia==='semanal'?d.dow:null};
+ if(d.tipo==='objetivo'){
+  const obj=parseMonto($('#f-mobj').value),fm=leerFecha('#f-mfecha');
+  if(isNaN(obj)||obj<=0)return malo('#f-mobj','Escribe el monto que quieres juntar.');
+  if(!fm)return malo('#f-mfecha','Escribe la fecha como DD/MM/AA.');
+  if(fm<hoy())return malo('#f-mfecha','La fecha de la meta ya pasó.');
+  Object.assign(data,{objetivo:obj,fechaMeta:fm});
+ }else{
+  const fijo=parseMonto($('#f-mfijo').value);
+  if(isNaN(fijo)||fijo<=0)return malo('#f-mfijo','Escribe cuánto vas a aportar cada vez.');
+  data.aporteFijo=fijo;
+ }
+ const prox=proximoMetaForm(d);
+ try{
+  if(ed){const g=meta(S.editMeta);await guardar('metas',g.id,{...sinId(g),...data,proximo:prox,ultimoAporte:prox===g.proximo?(g.ultimoAporte??null):null});toast('Cambios guardados');irA('meta')}
+  else{await guardar('metas','g'+nuevoId(),{...data,proximo:prox,ultimoAporte:null,creado:Date.now()});toast('Meta guardada');S.presTab='ahorro';irA('presupuesto')}
+ }catch(e){err.textContent=msgError(e)}
+}
+/* avisos de Inicio que vienen del presupuesto */
+function avisosPresupuesto(){
+ const out=[];
+ S.metas.filter(g=>!cumplida(g)&&g.proximo&&diasA(g.proximo)<=AV()).sort((a,b)=>a.proximo.localeCompare(b.proximo)).forEach(g=>{
+  out.push(`<div class="aviso"><span class="dot ${diasA(g.proximo)<=3?'ox':'az'}"></span><div class="t"><b>Aporte a ${esc(g.nombre)}</b><span class="num">${fmt(sugeridoMeta(g),monedaMeta(g))} · ${isoADmy(g.proximo)}</span></div>${etiquetaAporte(g.proximo)}<span class="acc-pago"><button class="btn btn-mini sec2" data-act="meta-saltar" data-id="${g.id}">Saltar</button><button class="btn btn-mini" data-act="aportar" data-id="${g.id}">Aportar</button></span></div>`)});
+ S.presupuestos.map(l=>({l,e:estadoLim(l)})).filter(x=>x.e.pct>=80).sort((a,b)=>b.e.pct-a.e.pct).forEach(({l,e})=>{
+  const cur=l.moneda||'DOP',quien=l.tipo==='total'?'tu límite total':nombreLim(l),pas=e.pct>100;
+  out.push(`<div class="aviso${pas?' pasado':''}"><span class="dot ${pas?'ox':''}"></span><div class="t"><b>${pas?'Te pasaste de '+esc(quien):'Llevas el '+Math.floor(e.pct)+'% de '+esc(quien)}</b><span class="num lim-sub">${FRECP[l.frecuencia]||'Mensual'} · ${textoLim(e,cur)}</span></div><span class="badge b-gris">${finTxt(e.p)}</span></div>`)});
+ sobrantes().forEach(s=>{
+  out.push(`<div class="aviso"><span class="dot az"></span><div class="t"><b>Te sobraron <i class="num sob">${fmt(s.monto,s.cur)}</i> del presupuesto de ${nombrePeriodo(s.p)}.</b><span>¿Lo pasas a ahorro?</span></div><span class="acc-pago"><button class="btn btn-mini sec2" data-act="sobrante-no" data-k="${s.clave}">Ahora no</button><button class="btn btn-mini" data-act="sobrante-pasar" data-k="${s.clave}">Pasar a ahorro</button></span></div>`)});
+ return out;
+}
+async function accionPresupuesto(a,b,id){
+ if(a==='pagar-tj'){abrirPagarTj(id);return true}
+ if(a==='pres-tab'){S.presTab=b.dataset.t;render();return true}
+ if(a==='ver-limite'){S.editLim=id;irA('limite');return true}
+ if(a==='editar-limite'){S.editLim=id;irA('editar-limite');return true}
+ if(a==='ver-meta'){S.editMeta=id;irA('meta');return true}
+ if(a==='editar-meta'){S.editMeta=id;irA('editar-meta');return true}
+ if(a==='aportar'){abrirAportar(id);return true}
+ if(a==='meta-saltar'){await saltarAporte(id);return true}
+ if(a==='sobrante-pasar'){const s=sobrantes().find(x=>x.clave===b.dataset.k);if(s)abrirAportar(null,s);return true}
+ if(a==='sobrante-no'){try{await descartarSobrante(b.dataset.k);toast('Listo, no te lo vuelvo a mostrar')}catch(err){toast(msgError(err))}return true}
+ if(a==='borrar-limite'){const l=limite(id);if(!l)return true;if(await confirmar('¿Eliminar el límite “'+nombreLim(l)+'”?','Tus gastos no cambian; solo se quita el límite.','Eliminar')){try{await borrar('presupuestos',l.id);toast('Límite eliminado');irA('presupuesto')}catch(err){toast(msgError(err))}}return true}
+ if(a==='borrar-meta'){const g=meta(id);if(!g)return true;const n=aportesMeta(g.id).length;if(await confirmar('¿Eliminar “'+g.nombre+'”?',n?'Sus '+n+' aportes se quedan en el Historial como transferencias normales.':'No tiene aportes registrados.','Eliminar')){try{await borrar('metas',g.id);toast('Meta eliminada');S.presTab='ahorro';irA('presupuesto')}catch(err){toast(msgError(err))}}return true}
+ return false;
+}
+
 /* ---------- facturas adjuntas ---------- */
 let assetsNS=null;
 const ADJ={archivo:null,quitar:false};
@@ -1432,12 +1883,12 @@ function vConfig(){
 }
 function respaldoJSON(){
  const limpio=a=>a.map(x=>({...x}));
- return JSON.stringify({app:'Finanzas emmymc',version:1,exportado:new Date().toISOString(),perfil:{nombre:S.perfil.nombre||'',moneda:MONP(),avisoDias:AV()},cuentas:limpio(S.cuentas),movimientos:limpio(S.movs),categorias:limpio(S.cats),pagos:limpio(S.pagos),cobros:limpio(S.cobros)},null,2);
+ return JSON.stringify({app:'Finanzas emmymc',version:1,exportado:new Date().toISOString(),perfil:{nombre:S.perfil.nombre||'',moneda:MONP(),avisoDias:AV()},cuentas:limpio(S.cuentas),movimientos:limpio(S.movs),categorias:limpio(S.cats),pagos:limpio(S.pagos),cobros:limpio(S.cobros),presupuestos:limpio(S.presupuestos),metas:limpio(S.metas)},null,2);
 }
 function pedirTexto(titulo,texto,etiqueta,valor,boton,tipo){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<div class="modal" role="dialog" aria-modal="true"><form class="card" id="f-pt"><h2>${esc(titulo)}</h2><p>${texto}</p><div class="campo" style="margin-top:14px"><label for="pt-v">${esc(etiqueta)}</label><input id="pt-v" type="${tipo||'text'}" value="${esc(valor||'')}" autocomplete="off"></div><div class="msg-err" id="pt-e"></div><div class="acciones"><button type="button" class="btn sec2" data-r="0">Cancelar</button><button class="btn ${boton==='Borrar todo'?'solid-del':''}" type="submit">${esc(boton)}</button></div></form></div>`;
  const fin=v=>{d.innerHTML='';res(v)};d.querySelector('[data-r="0"]').onclick=()=>fin(null);d.querySelector('#f-pt').onsubmit=e=>{e.preventDefault();fin($('#pt-v').value.trim())};setTimeout(()=>$('#pt-v').focus(),30)})}
 async function borrarTodo(){
- const cols=['movs','cuentas','pagos','cobros','cats'];
+ const cols=['movs','cuentas','pagos','cobros','cats','presupuestos','metas'];
  for(const c of cols){for(const x of S[c].slice()){try{await borrar(c,x.id)}catch(e){}}}
  if(S.perfil.foto)await borrarAsset(S.perfil.foto);
  await guardarPerfil({foto:null});
@@ -1603,6 +2054,13 @@ function vistaHTML(){
   case 'nuevo-cobro':return vCobroForm();
   case 'editar-cobro':return vCobroForm(cobro(S.editCobro));
   case 'cobro-pago':return vCobroPago(cobro(S.editCobro));
+  case 'presupuesto':return vPresupuesto();
+  case 'nuevo-limite':return vLimiteForm();
+  case 'editar-limite':return vLimiteForm(limite(S.editLim));
+  case 'limite':return vLimite(limite(S.editLim));
+  case 'nueva-meta':return vMetaForm();
+  case 'editar-meta':return vMetaForm(meta(S.editMeta));
+  case 'meta':return vMeta(meta(S.editMeta));
  }
 }
 function render(){
@@ -1610,10 +2068,10 @@ function render(){
  $('#vista').innerHTML=vistaHTML();
  if(S.vista==='config')aplicarModo();
  if(S.vista==='movimiento'||S.vista==='editar-movimiento'){ADJ.archivo=null;ADJ.quitar=false;pintarAdj()}
- ajustarForm();ajustarCobroForm();ajustarPagoForm();
+ ajustarForm();ajustarCobroForm();ajustarPagoForm();ajustarLimForm();ajustarMetaForm();
  if(S.vista==='movimiento'&&S.movPrefill&&S.movPrefill.usd){sugerirRD();textoTasa()}
  const fd=$('#f-desc');if(fd&&fd.value)crecer(fd);const fm=$('#f-motivo');if(fm&&fm.value)crecer(fm);
- const nv={'agregar-cuenta':'cuentas','agregar-tarjeta':'cuentas','editar-cuenta':'cuentas','editar-movimiento':'historial','nuevo-cobro':'cobrar','editar-cobro':'cobrar','cobro-pago':'cobrar','nuevo-pago':'pagar','editar-pago':'pagar'}[S.vista]||S.vista;
+ const nv={'agregar-cuenta':'cuentas','agregar-tarjeta':'cuentas','editar-cuenta':'cuentas','editar-movimiento':'historial','nuevo-cobro':'cobrar','editar-cobro':'cobrar','cobro-pago':'cobrar','nuevo-pago':'pagar','editar-pago':'pagar','nuevo-limite':'presupuesto','editar-limite':'presupuesto',limite:'presupuesto','nueva-meta':'presupuesto','editar-meta':'presupuesto',meta:'presupuesto'}[S.vista]||S.vista;
  document.querySelectorAll('#top [data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
 }
 const PUBLICAS=['auth-bienvenida','auth-registro','auth-login','auth-olvide','auth-nueva','legal-privacidad','legal-terminos'];
@@ -1631,6 +2089,9 @@ function ir(){
  if(v==='editar-movimiento'&&!S.movs.some(m=>m.id===S.editMov))v='historial';
  if((v==='editar-cobro'||v==='cobro-pago')&&!cobro(S.editCobro))v='cobrar';
  if(v==='editar-pago'&&!pago(S.editPago))v='pagar';
+ if((v==='limite'||v==='editar-limite')&&!limite(S.editLim))v='presupuesto';
+ if((v==='meta'||v==='editar-meta')&&!meta(S.editMeta))v='presupuesto';
+ if(v==='nuevo-limite')S.presTab='gastos';if(v==='nueva-meta')S.presTab='ahorro';
  if(v==='cobrar'&&!['cobrar','editar-cobro','cobro-pago','nuevo-cobro'].includes(S.vista))S.cobroTab='pend';
  if(v==='cobro-pago'&&S.vista!=='cobro-pago')S.origenCobro=['inicio','cobrar','editar-cobro'].includes(S.vista)?S.vista:'cobrar';
  if(v==='movimiento'&&S.vista!=='movimiento'){S.origenMov=['inicio','cuentas','historial','categorias','pagar','editar-pago','cobrar'].includes(S.vista)?S.vista:'inicio';S.movTipo='gasto';S.movCuenta=S.preCuenta||null;S.movPrefill=S.prePago&&pago(S.prePago)?prefillPago(pago(S.prePago)):null}
@@ -1638,7 +2099,7 @@ function ir(){
  S.vista=v;S.catEdit=null;cerrarMenu();render();window.scrollTo(0,0);
 }
 function irA(h){if(location.hash==='#'+h)ir();else location.hash=h}
-const FORMULARIOS=['agregar-cuenta','agregar-tarjeta','editar-cuenta','movimiento','editar-movimiento','nuevo-cobro','editar-cobro','cobro-pago','nuevo-pago','editar-pago','config'];
+const FORMULARIOS=['agregar-cuenta','agregar-tarjeta','editar-cuenta','movimiento','editar-movimiento','nuevo-cobro','editar-cobro','cobro-pago','nuevo-pago','editar-pago','nuevo-limite','editar-limite','nueva-meta','editar-meta','config'];
 function alCambiarDatos(){
  if(S.vista==='editar-cuenta'&&!cuenta(S.editCuenta)&&todoCargado())return irA('cuentas');
  if(S.vista==='editar-movimiento'&&!S.movs.some(m=>m.id===S.editMov)&&todoCargado())return irA('historial');
@@ -1646,6 +2107,8 @@ function alCambiarDatos(){
  if(S.vista==='editar-cobro'&&$('#cobro-pagos')){const c=cobro(S.editCobro),p=pendiente(c);$('#cobro-pagos').innerHTML=pagosHTML(c);$('#cobro-res').innerHTML=p>0?'Pendiente: <b class="num" style="color:var(--ink)">'+fmt(p,c.moneda)+'</b> de '+fmt(c.monto,c.moneda):'Cobrada completa'}
  if(S.vista==='editar-pago'&&!pago(S.editPago)&&todoCargado())return irA('pagar');
  if(S.vista==='editar-pago'&&$('#pago-movs'))$('#pago-movs').innerHTML=movsPagoHTML(pago(S.editPago));
+ if((S.vista==='limite'||S.vista==='editar-limite')&&!limite(S.editLim)&&todoCargado())return irA('presupuesto');
+ if((S.vista==='meta'||S.vista==='editar-meta')&&!meta(S.editMeta)&&todoCargado())return irA('presupuesto');
  if(esAuth(S.vista))return;
  if(FORMULARIOS.includes(S.vista)){
   const fc=$('#f-cuenta'),fk=$('#f-cat');
@@ -1732,6 +2195,7 @@ async function guardarMov(f){
  try{
   if(ed){
    mov.creado=old.creado||Date.now();if(old.pago)mov.pago=old.pago;
+   if(tr){if(old.meta)mov.meta=old.meta;if(old.tarjetaPago){mov.tarjetaPago=true;mov.tarjetaCiclo=old.tarjetaCiclo??null}}
    await aplicarMov(old,mov);
    await guardar('movs',old.id,mov);
    await borrarAsset(adjBorrar);
@@ -1760,6 +2224,8 @@ document.addEventListener('submit',e=>{
  else if(f.id==='f-mov')guardarMov(f);
  else if(f.id==='f-cobro')guardarCobro(f);
  else if(f.id==='f-pagofrm')guardarPago(f);
+ else if(f.id==='f-limite')guardarLimite(f);
+ else if(f.id==='f-meta')guardarMeta(f);
  else if(f.id==='f-perfil'){const n=$('#p-nombre').value.trim().slice(0,40);guardarPerfil({nombre:n}).then(()=>toast(n?'Listo, '+n:'Nombre quitado')).catch(e=>toast(msgError(e)))}
  else if(f.classList.contains('a-form'))enviarAuth(f);
  else if(f.id==='f-cpago')guardarPagoCobro();
@@ -1787,6 +2253,8 @@ $('#vista').addEventListener('click',async e=>{
  if(cb){document.querySelectorAll('#f-cur button').forEach(b=>b.classList.toggle('on',b===cb));sugerirRD();ajustarForm();$('#f-monto').focus();return}
  const pf2=e.target.closest('#f-pfrec button,#f-ppag button');
  if(pf2){pf2.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===pf2));ajustarPagoForm();return}
+ const ps=e.target.closest('#f-ltipo button,#f-lfrec button,#f-mtipo button,#f-mfrec button');
+ if(ps){ps.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===ps));ajustarLimForm();ajustarMetaForm();return}
  const pt=e.target.closest('#f-ptipo button');
  if(pt){document.querySelectorAll('#f-ptipo button').forEach(b=>b.classList.toggle('on',b===pt));ajustarPagoForm();return}
  const ct=e.target.closest('#f-ctipo button');
@@ -1797,6 +2265,7 @@ $('#vista').addEventListener('click',async e=>{
  const a=b.dataset.act,id=b.dataset.id;
  if(accionAuth(a,b))return;
  if(await accionConfig(a,b))return;
+ if(await accionPresupuesto(a,b,id))return;
  if(a==='editar-cuenta'){S.editCuenta=id;irA('editar-cuenta')}
  else if(a==='mov-cancelar'){irA(S.vista==='editar-movimiento'?'historial':(S.origenMov||'inicio'))}
  else if(a==='tj-pagada'){const c=cuenta(id);if(!c)return;const f=fechaPagoTj(c.diaPago);try{await parchar('cuentas',id,{pagoHecho:f});toast('Listo · próximo pago: '+isoADmy(siguiente(f,'mensual',c.diaPago)))}catch(err){toast(msgError(err))}}
@@ -1825,7 +2294,7 @@ $('#vista').addEventListener('click',async e=>{
  else if(a==='cat-cancel'){S.catEdit=null;render()}
  else if(a==='cat-ok'){const n=$('#c-edit').value.trim();if(!n)return $('#c-edit').focus();const c=categoria(id);S.catEdit=null;if(c&&n!==c.nombre){try{await guardar('cats',id,{nombre:n,tipo:c.tipo});toast('Categoría actualizada')}catch(err){toast(msgError(err))}}render()}
  else if(a==='cat-borrar'){const c=categoria(id),n=S.movs.filter(m=>m.cat===id).length;if(await confirmar('¿Eliminar “'+c.nombre+'”?',n?'Sus '+n+' movimientos se quedarán sin categoría. Los montos y balances no cambian.':'Esta categoría no tiene movimientos.','Eliminar')){try{await borrar('cats',id);toast('Categoría eliminada')}catch(err){toast(msgError(err))}}}
- else if(a==='borrar-mov'){const m=S.movs.find(x=>x.id===S.editMov);if(!m)return;if(await confirmar('¿Eliminar este movimiento?','“'+m.desc+'” por '+fmt(m.monto,monedaMov(m))+(m.tipo==='transferencia'?'. Los balances de las dos cuentas se ajustarán.':'. El balance de la cuenta se ajustará.'),'Eliminar')){try{await aplicarMov(m,null);await borrar('movs',m.id);const p=m.pago&&pago(m.pago);if(p&&p.tipo==='recurrente'&&p.ultimoPago&&p.ultimoPago.mov===m.id)await guardar('pagos',p.id,{...Object.fromEntries(Object.entries(p).filter(([k])=>k!=='id')),proximo:p.ultimoPago.periodo,ultimoPago:null});toast('Movimiento eliminado');S.histTab!=='todos'&&(S.histTab=m.tipo);irA('historial')}catch(err){toast(msgError(err))}}}
+ else if(a==='borrar-mov'){const m=S.movs.find(x=>x.id===S.editMov);if(!m)return;if(await confirmar('¿Eliminar este movimiento?','“'+m.desc+'” por '+fmt(m.monto,monedaMov(m))+(m.tipo==='transferencia'?'. Los balances de las dos cuentas se ajustarán.':'. El balance de la cuenta se ajustará.'),'Eliminar')){try{await aplicarMov(m,null);await borrar('movs',m.id);const p=m.pago&&pago(m.pago);if(p&&p.tipo==='recurrente'&&p.ultimoPago&&p.ultimoPago.mov===m.id)await guardar('pagos',p.id,{...Object.fromEntries(Object.entries(p).filter(([k])=>k!=='id')),proximo:p.ultimoPago.periodo,ultimoPago:null});const gm=m.meta&&meta(m.meta);if(gm&&gm.ultimoAporte&&gm.ultimoAporte.mov===m.id)await guardar('metas',gm.id,{...sinId(gm),proximo:gm.ultimoAporte.periodo,ultimoAporte:null});await trasBorrarPagoTj(m);toast('Movimiento eliminado');S.histTab!=='todos'&&(S.histTab=m.tipo);irA('historial')}catch(err){toast(msgError(err))}}}
  else if(a==='borrar-cuenta'){const c=cuenta(S.editCuenta);if(!c)return;const ms=S.movs.filter(m=>m.cuenta===c.id||m.cuentaDestino===c.id);if(await confirmar('¿Eliminar '+(c.tipo==='banco'?'la cuenta':'la tarjeta')+' “'+c.nombre+'”?',ms.length?'También se eliminarán sus '+ms.length+' movimientos. Esto no se puede deshacer.':'No tiene movimientos registrados. Esto no se puede deshacer.','Eliminar')){try{for(const m of ms)await borrar('movs',m.id);await borrar('cuentas',c.id);toast('Eliminada');irA('cuentas')}catch(err){toast(msgError(err))}}}
 });
 
@@ -1854,16 +2323,16 @@ let USR,refArch=null,SUBS=[],SES_UID=null;
 assetsNS=archivosNS;downloadsNS=descargasNS;
 function detener(){
  SUBS.forEach(f=>{try{f()}catch(e){}});SUBS=[];SES_UID=null;refs=null;baseRef=null;refArch=null;ARCH.cache={};
- for(const c of ['cuentas','movs','cats','cobros','pagos'])S[c]=[];S.perfil={};
- S.cargado={cuentas:false,movs:false,cats:false,cobros:false,pagos:false};setBanner('');
+ for(const c of ['cuentas','movs','cats','cobros','pagos','presupuestos','metas'])S[c]=[];S.perfil={};
+ S.cargado={cuentas:false,movs:false,cats:false,cobros:false,pagos:false,presupuestos:false,metas:false};setBanner('');
 }
 function conectarDatos(u){
  const base=FS.doc('users/'+u.uid+'/app/finanzas');
- refs={cuentas:base.collection('cuentas'),movs:base.collection('movs'),cats:base.collection('cats'),cobros:base.collection('cobros'),pagos:base.collection('pagos')};
+ refs={cuentas:base.collection('cuentas'),movs:base.collection('movs'),cats:base.collection('cats'),cobros:base.collection('cobros'),pagos:base.collection('pagos'),presupuestos:base.collection('presupuestos'),metas:base.collection('metas')};
  baseRef=base;refArch=base.collection('archivos');
  SUBS.push(base.onSnapshot(d=>{S.perfil=d.exists?{...d.data()}:{};pintarAvatar();if(!FORMULARIOS.includes(S.vista)&&!esAuth(S.vista))render()},()=>{}));
  const timer=setTimeout(()=>{if(!todoCargado())setBanner('Tus datos están tardando en cargar. Revisa tu conexión; sigo intentando.')},10000);
- for(const col of ['cuentas','movs','cats','cobros','pagos']){
+ for(const col of ['cuentas','movs','cats','cobros','pagos','presupuestos','metas']){
   /* includeMetadataChanges: sin esto Firestore no avisa cuando el servidor confirma que lo guardado en el teléfono ya está al día, y la app se quedaba "cargando" */
   SUBS.push(refs[col].onSnapshot({includeMetadataChanges:true},snap=>{
    const listo=!snap.metadata.fromCache;
@@ -1872,7 +2341,7 @@ function conectarDatos(u){
    if(listo)S.cargado[col]=true;
    if(todoCargado()){clearTimeout(timer);if(($('#banner').dataset.es||'').startsWith('Tus datos'))setBanner('')}
    alCambiarDatos();
-  },err=>{S.cargado[col]=true;clearTimeout(timer);setBanner('No se pudieron cargar tus datos. Recarga la página más tarde.');alCambiarDatos()}));
+  },err=>{S.cargado[col]=true;if(col==='presupuestos'||col==='metas'){alCambiarDatos();return}clearTimeout(timer);setBanner('No se pudieron cargar tus datos. Recarga la página más tarde.');alCambiarDatos()}));
  }
  SUBS.push(()=>clearTimeout(timer));
  (async()=>{try{const f=await base.get();if(!f.exists||!f.data().sembrado){await base.set({sembrado:true,nombre:(u.displayName||AUTH.nombreNuevo||'').slice(0,40)},{merge:true});for(const c of semilla())await refs.cats.doc(c.id).set({nombre:c.nombre,tipo:c.tipo})}}catch(e){}})();
@@ -1906,7 +2375,7 @@ document.addEventListener('change',async e=>{
  try{
   const d=JSON.parse(await f.text());
   if(!d||!Array.isArray(d.cuentas)||!Array.isArray(d.movimientos)){const x=new Error('Ese archivo no es un respaldo de Finanzas.');x.nuestro=true;throw x}
-  const M={cuentas:'cuentas',movimientos:'movs',categorias:'cats',pagos:'pagos',cobros:'cobros'};
+  const M={cuentas:'cuentas',movimientos:'movs',categorias:'cats',pagos:'pagos',cobros:'cobros',presupuestos:'presupuestos',metas:'metas'};
   if(!await confirmar('¿Importar este respaldo?',`Se agregarán ${d.cuentas.length} cuentas, ${d.movimientos.length} movimientos, ${(d.pagos||[]).length} pagos y ${(d.cobros||[]).length} cuentas por cobrar. Lo que ya exista con el mismo identificador se reemplaza. Las facturas no vienen en el respaldo.`,'Importar'))return;
   toast('Importando…');let lote=FS.batch(),c=0;
   for(const [k,col] of Object.entries(M))for(const x of (d[k]||[])){if(!x||!x.id)continue;const {id,...resto}=x;delete resto.adj;lote.set(refs[col].doc(String(id)),resto);if(++c%400===0){await lote.commit();lote=FS.batch()}}

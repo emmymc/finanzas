@@ -27,6 +27,40 @@
 
   /* ---------- frases fijas ---------- */
   const D = {
+    // presupuesto y metas
+    'Presupuesto': 'Budget', 'Gastos': 'Spending', 'Ahorro': 'Savings', 'Quincenal': 'Twice a month', 'quincenal': 'twice a month',
+    'Nuevo límite': 'New limit', 'Editar límite': 'Edit limit', 'Límite de gasto': 'Spending limit', 'Nueva meta': 'New goal', 'Editar meta': 'Edit goal', 'Meta de ahorro': 'Savings goal',
+    'Cuánto quieres gastar como máximo.': 'The most you want to spend.', 'Lo que vas apartando para tus metas.': 'What you set aside for your goals.',
+    'Sin límites de gasto': 'No spending limits',
+    'Pon un tope por categoría (por ejemplo, Comida fuera) o un total para todo lo que gastas en el mes, la quincena o la semana.': 'Set a cap per category (for example, Eating out) or a total for everything you spend in the month, half-month or week.',
+    'Sin metas de ahorro': 'No savings goals',
+    'Crea una meta con monto y fecha (por ejemplo, un fondo de emergencia) o un aporte fijo cada mes, quincena o semana.': 'Create a goal with an amount and date (for example, an emergency fund) or a fixed contribution every month, half-month or week.',
+    'Límite total': 'Total limit', 'Categoría eliminada': 'Deleted category', 'Termina hoy': 'Ends today', 'Termina mañana': 'Ends tomorrow',
+    'Por categoría': 'By category', 'Total del período': 'Period total', 'Categoría de gasto': 'Expense category', 'Elige una categoría': 'Choose a category', 'Límite': 'Limit',
+    'Elige la categoría.': 'Choose the category.', 'Límite guardado': 'Limit saved', 'Límite eliminado': 'Limit deleted',
+    'Tus gastos no cambian; solo se quita el límite.': 'Your expenses don’t change; only the limit is removed.',
+    'Gastos del período': 'Expenses this period', 'Todavía no hay gastos en este período.': 'No expenses in this period yet.',
+    'En curso': 'In progress', 'Cumplidas': 'Reached', '✓ Cumplida': '✓ Reached', 'Aportar': 'Contribute', 'Aportes': 'Contributions',
+    'toca hoy': 'due today', 'toca mañana': 'due tomorrow', 'Todavía no hay aportes.': 'No contributions yet.', 'No tiene aportes registrados.': 'It has no recorded contributions.',
+    'por mes': 'per month', 'por quincena': 'per half-month', 'por semana': 'per week',
+    'sugerido por mes': 'suggested per month', 'sugerido por quincena': 'suggested per half-month', 'sugerido por semana': 'suggested per week',
+    'Con monto y fecha': 'Amount and date', 'Aporte fijo': 'Fixed contribution', '¿Para qué ahorras?': 'What are you saving for?', 'Ej.: Fondo de emergencia': 'E.g.: Emergency fund',
+    'Cuenta de ahorro': 'Savings account', 'Sale de (opcional)': 'Comes from (optional)', 'Sale de': 'Comes from', 'Elegir al aportar': 'Choose when contributing',
+    'Monto objetivo': 'Target amount', 'Para el': 'By', 'Día de aporte': 'Contribution day', 'Aporte sugerido': 'Suggested contribution', 'Aporte': 'Contribution',
+    'Próximo aporte': 'Next contribution', 'Ahorrado hasta hoy': 'Saved so far', 'Días 15 y último del mes': 'The 15th and the last day of the month',
+    'Escribe para qué ahorras.': 'Enter what you’re saving for.', 'Elige la cuenta de ahorro.': 'Choose the savings account.',
+    'La cuenta de origen tiene que ser distinta de la de ahorro.': 'The source account has to be different from the savings account.',
+    'Escribe el monto que quieres juntar.': 'Enter the amount you want to save.', 'La fecha de la meta ya pasó.': 'The goal date has already passed.',
+    'Escribe cuánto vas a aportar cada vez.': 'Enter how much you’ll contribute each time.', 'Meta guardada': 'Goal saved', 'Meta eliminada': 'Goal deleted',
+    'Primero agrega una cuenta bancaria': 'Add a bank account first', 'La meta necesita una cuenta de ahorro donde guardar los aportes.': 'The goal needs a savings account to hold the contributions.',
+    'Pasar a ahorro': 'Move to savings', 'Ahora no': 'Not now', '¿Lo pasas a ahorro?': 'Move it to savings?', 'Te sobraron': 'You have',
+    'Listo, no te lo vuelvo a mostrar': 'Done, I won’t show it again', 'Primero crea una meta de ahorro': 'Create a savings goal first', 'Meta': 'Goal',
+    'Necesitas otra cuenta bancaria para aportar desde ella.': 'You need another bank account to contribute from.',
+    'Se registra como transferencia a tu cuenta de ahorro: no cuenta como gasto.': 'It’s recorded as a transfer to your savings account: it doesn’t count as an expense.',
+    'La cuenta de ahorro de esta meta ya no existe. Edita la meta.': 'This goal’s savings account no longer exists. Edit the goal.',
+    'Elige la cuenta de donde sale el dinero.': 'Choose the account the money comes from.', 'Escribe el monto.': 'Enter the amount.',
+    'Pagar tarjeta': 'Pay card', 'Lo pagas desde': 'Pay from', 'Primero agrega una cuenta bancaria en Mis cuentas.': 'Add a bank account in My accounts first.',
+    'Del 1 al último día del mes.': 'From the 1st to the last day of the month.', 'Del 1 al 15 y del 16 al último día del mes.': 'From the 1st to the 15th and from the 16th to the last day of the month.', 'De lunes a domingo.': 'Monday to Sunday.',
     // barra, menú y generales
     'emmymc · Finanzas, inicio': 'emmymc · Finanzas, home',
     'Inicio': 'Home', 'Mis cuentas': 'My accounts', 'Por cobrar': 'Receivables', 'Por pagar': 'Bills',
@@ -345,8 +379,58 @@
   const TOT = { Ingresos: 'Income', Gastos: 'Expenses', Neto: 'Net', Transferencias: 'Transfers', Total: 'Total' };
   const pl = (n, uno, varios) => (+n === 1 ? uno : varios).replace('#', n);
 
+  const POR = { mes: 'per month', quincena: 'per half-month', semana: 'per week' };
+  const FRQ = { mensual: 'monthly', quincenal: 'twice-a-month', semanal: 'weekly' };
+  /* "noviembre", "noviembre de 2025", "la quincena del 1 al 15 de diciembre", "la semana del 7 al 13 de diciembre" */
+  function perEn(p) {
+    let m = p.match(/^la (quincena|semana) del (.+)$/);
+    if (m) { const r = x(m[2]); return m[1] === 'semana' ? 'week of ' + r : r; }
+    m = p.match(/^(\S+) de (\d{4})$/); if (m) return mes(m[1]) + ' ' + m[2];
+    return mes(p);
+  }
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
+    // presupuesto y metas
+    [/^((?:−)?(?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, '$1 of $2'],
+    [/^Gastado ((?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, 'Spent $1 of $2'],
+    [/^Quedan ((?:RD|US)\$[\d,.]+)$/, '$1 left'],
+    [/^Te pasaste por ((?:RD|US)\$[\d,.]+)$/, 'Over by $1'],
+    [/^Ahorrado ((?:RD|US)\$[\d,.]+)$/, 'Saved $1'],
+    [/^Faltan (\d+) días$/, (_, n) => pl(n, '# day left', '# days left')],
+    [/^toca en (\d+) días$/, 'due in $1 days'],
+    [/^Llevas el (\d+)% de tu límite total$/, 'You’ve used $1% of your total limit'],
+    [/^Llevas el (\d+)% de (.+)$/, (_, n, c) => 'You’ve used ' + n + '% of ' + x(c)],
+    [/^Te pasaste de tu límite total$/, 'You went over your total limit'],
+    [/^Te pasaste de (.+)$/, (_, c) => 'You went over ' + x(c)],
+    [/^Aporte a (.+)$/, 'Contribution to $1'],
+    [/^Aportar a (.+)$/, 'Contribute to $1'],
+    [/^Pagar tarjeta (.+)$/, 'Pay card $1'],
+    [/^Saltar este aporte a (.+)$/, 'Skip this contribution to $1'],
+    [/^Próximo aporte (\S+)$/, 'Next contribution $1'],
+    [/^Próximo aporte: (\S+)\.(?: Aporte sugerido: (.+) por (mes|quincena|semana)\.)?$/, (_, f, m, p) => 'Next contribution: ' + f + '.' + (m ? ' Suggested contribution: ' + m + ' ' + POR[p] + '.' : '')],
+    [/^Aportas los días 15 y el último día de cada mes\. Próximo aporte: (\S+)\.(?: Aporte sugerido: (.+) por quincena\.)?$/, (_, f, m) => 'You contribute on the 15th and the last day of each month. Next contribution: ' + f + '.' + (m ? ' Suggested contribution: ' + m + ' per half-month.' : '')],
+    [/^✓ Aportado · próximo (.+)$/, '✓ Contributed · next $1'],
+    [/^Saltado · próximo (.+)$/, 'Skipped · next $1'],
+    [/^Aporte sugerido: (.+) por (mes|quincena|semana)$/, (_, m, p) => 'Suggested contribution: ' + m + ' ' + POR[p]],
+    [/^Al ritmo actual llegas el (.+)$/, 'At this pace you’ll get there on $1'],
+    [/^Vas atrasada: necesitas (.+) por (mes|quincena|semana)$/, (_, m, p) => 'You’re behind: you need ' + m + ' ' + POR[p]],
+    [/^Meta de (.+) para el (.+)$/, 'Goal of $1 by $2'],
+    [/^Aporte fijo de (.+) por (mes|quincena|semana)$/, (_, m, p) => 'Fixed contribution of ' + m + ' ' + POR[p]],
+    [/^Día (\d+) de cada mes$/, 'Day $1 of each month'],
+    [/^Cada (lunes|martes|miércoles|jueves|viernes|sábado|domingo)$/, (_, d) => 'Every ' + dia(d)],
+    [/^Sobrante de (.+)$/, (_, p) => 'Leftover from ' + perEn(p)],
+    [/^del presupuesto de (.+)\.$/, (_, p) => 'left over from the ' + perEn(p) + ' budget.'],
+    [/^(\d+) al (\d+) de (\S+)$/, (_, a, b, m) => mes(m) + ' ' + a + '–' + b],
+    [/^(\d+) de (\S+) al (\d+) de (\S+)$/, (_, a, m1, b, m2) => mes(m1) + ' ' + a + ' – ' + mes(m2) + ' ' + b],
+    [/^Ya tienes un límite total (mensual|quincenal|semanal) en (RD\$|US\$)\.$/, (_, f, c) => 'You already have a ' + FRQ[f] + ' total limit in ' + c + '.'],
+    [/^Ya tienes un límite (mensual|quincenal|semanal) en (RD\$|US\$) para esa categoría\.$/, (_, f, c) => 'You already have a ' + FRQ[f] + ' limit in ' + c + ' for that category.'],
+    [/^(Del 1 al último día del mes\.|Del 1 al 15 y del 16 al último día del mes\.|De lunes a domingo\.) Cuentan solo los gastos en (pesos|dólares); las transferencias y los pagos de tarjeta no cuentan\.$/, (_, a, m) => D[a] + ' Only expenses in ' + (m === 'pesos' ? 'pesos' : 'dollars') + ' count; transfers and card payments don’t.'],
+    [/^¿Eliminar el límite “(.+)”\?$/, (_, n) => 'Delete the limit “' + x(n) + '”?'],
+    [/^Sus (\d+) aportes se quedan en el Historial como transferencias normales\.$/, (_, n) => pl(n, 'Its # contribution stays', 'Its # contributions stay') + ' in History as regular transfers.'],
+    [/^Pago registrado · deuda: (.+)$/, 'Payment recorded · debt: $1'],
+    [/^Aporte registrado · próximo: (.+)$/, 'Contribution recorded · next: $1'],
+    [/^Aporte registrado · (.+)$/, 'Contribution recorded · $1'],
+    [/^¡Meta cumplida! · (.+)$/, 'Goal reached! · $1'],
     [new RegExp('^' + RD + ', (\\d{1,2}) de ' + RM + ' de (\\d{4})$', 'i'), (_, d, n, m, y) => dia(d) + ', ' + mes(m) + ' ' + n + ', ' + y],
     [new RegExp('^(\\d{1,2}) de ' + RM + '(?: de (\\d{4}))?$', 'i'), (_, n, m, y) => mes(m) + ' ' + n + (y ? ', ' + y : '')],
     [new RegExp('^' + RM + ' (\\d{4})$', 'i'), (_, m, y) => mes(m) + ' ' + y],

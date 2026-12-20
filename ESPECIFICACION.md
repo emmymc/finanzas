@@ -37,12 +37,20 @@ Barra superior flotante (vidrio, píldora). En pantallas angostas (<1180px) se c
 | `#cobro-pago` | Registrar pago recibido | |
 | `#pagar` | Pagos pendientes | Pestañas Recurrentes / Únicos; recurrentes agrupados Atrasados / Esta semana / Al día |
 | `#nuevo-pago`, `#editar-pago` | Pago pendiente | |
+| `#presupuesto` | Presupuesto | En la barra entre "Por pagar" e "Historial". Pestañas **Gastos** (límites agrupados Mensual / Quincenal / Semanal, con el rango del período) y **Ahorro** (metas En curso / Cumplidas) |
+| `#limite` | Detalle del límite | Porcentaje, barra, gastado/queda, días que faltan y los gastos del período que lo componen; **Editar** y **Eliminar** |
+| `#nuevo-limite`, `#editar-limite` | Límite de gasto | Por categoría o Total del período; monto, moneda, frecuencia |
+| `#meta` | Detalle de la meta | Ahorrado, progreso, aporte sugerido, datos y lista de aportes; **Aportar**, **Editar** y **Eliminar** |
+| `#nueva-meta`, `#editar-meta` | Meta de ahorro | Con monto y fecha, o aporte fijo |
 | `#config` | Configuración | Perfil, Preferencias, Seguridad, Tus datos, Diseño de la app |
 | `#auth-*`, `#legal-*` | Pantallas de acceso y legales | **Prototipo** en el artifact; ver sección 8 |
 
 Ventanas emergentes (en celular salen desde abajo):
 - **Detalle de movimiento:** al tocar un movimiento en el Historial. Muestra tipo, monto grande, descripción completa con saltos de línea, fecha larga + DD/MM/AA, cuenta (o Desde/Hacia), categoría, cargo original en US$ y tasa, pago pendiente o cuenta por cobrar vinculada, fecha/hora de registro, factura. Botones **Editar** y **Cerrar** (si es pago de cuenta por cobrar: "Abrir cuenta por cobrar").
 - **Pagar:** desde la lista de pagos o el aviso de Inicio. Cuenta, monto(s), fecha; botones **Registrar pago** y **Ya estaba pagado**.
+- **Pagar tarjeta:** botón visible en cada tarjeta de Mis cuentas y en su aviso de pago en Inicio. Monto (vacío), "Lo pagas desde" (cuentas bancarias) y fecha (hoy). Si las monedas son distintas pide también "Monto que llega a {tarjeta}". No pregunta ni muestra pago mínimo, saldo al corte ni tasa.
+- **Aportar:** desde la lista de metas, su detalle o el aviso de Inicio. Monto (sugerido o fijo, editable), "Desde" (cuentas bancarias menos la de ahorro; por defecto la de origen habitual), "Monto que llega" si cambian de moneda, y fecha.
+- **Pasar a ahorro:** la misma ventanita, abierta desde el aviso de sobrante, con el monto sobrante puesto y un selector de meta.
 - **Visor de factura:** imagen grande; PDF abre aparte.
 - **Confirmaciones:** borrar, saltar, etc. Saltar no pide confirmación pero da **Deshacer** por 6 s.
 
@@ -62,6 +70,7 @@ Todo vive bajo el usuario: `users/{uid}/finanzas` (documento de perfil) y sus su
 | `avisoDias` | número | 3, 5, 7 (default), 10 o 15 |
 | `correoRec` | texto | Correo de recuperación (app real: verificar) |
 | `seguridad` | `{dosPasos, bloqueo}` | bools |
+| `sobrantesDescartados` | lista de textos | Avisos de sobrante ya atendidos ("Ahora no" o pasados a ahorro). Clave del período: mensual `AAAA-MM`, quincenal `AAAA-MM-Q1`/`AAAA-MM-Q2`, semanal `AAAA-MM-DD` (el lunes). Los límites en US$ llevan `-USD` al final. Se guardan los últimos 60 |
 
 "Ocultar montos" y "Apariencia" se guardan **por dispositivo**, no en la nube.
 
@@ -91,6 +100,8 @@ Todo vive bajo el usuario: `users/{uid}/finanzas` (documento de perfil) y sus su
 | `adj` | `{id, nombre, tipo}` | Factura (imagen o PDF ≤ 20 MB). Solo gastos |
 | `pago` | id | Vincula al pago pendiente que lo originó |
 | `cobro`, `cobroRol` | id, `'salida'`/`'pago'` | Vincula a cuenta por cobrar |
+| `meta` | id | Solo en transferencias: aporte a una meta de ahorro |
+| `tarjetaPago`, `tarjetaCiclo` | `true`, ISO | Solo en transferencias: pago de tarjeta y fecha de pago del ciclo que cubrió (`null` si la tarjeta no tiene día de pago) |
 | `creado` | timestamp | Desempate de orden |
 
 ### 3.4 `cats` (categorías)
@@ -110,6 +121,36 @@ Todo vive bajo el usuario: `users/{uid}/finanzas` (documento de perfil) y sus su
 | `ultimoPago` | `{mov, periodo, estado:'pagado'|'saltado'}` para mostrar estado y poder revertir |
 | `vence` | ISO opcional (único) |
 | `saldado` | bool: único marcado "Ya estaba pagado" |
+
+### 3.7 `presupuestos` (límites de gasto)
+| Campo | Notas |
+|---|---|
+| `tipo` | `'categoria'`/`'total'` |
+| `cat` | id de categoría de gasto (vacío si es total) |
+| `moneda` | `'DOP'`/`'USD'` |
+| `monto` | Tope del período |
+| `frecuencia` | `'mensual'`/`'quincenal'`/`'semanal'` |
+| `creado` | timestamp |
+
+Lo gastado **no se guarda**: se calcula. Uno solo por tipo + categoría + frecuencia + moneda (un total por frecuencia y moneda).
+
+### 3.8 `metas` (metas de ahorro)
+| Campo | Notas |
+|---|---|
+| `tipo` | `'objetivo'` (monto y fecha) / `'fijo'` (aporte fijo sin monto final) |
+| `nombre` | texto |
+| `cuentaAhorro` | id de cuenta bancaria destino |
+| `cuentaOrigen` | id de cuenta bancaria habitual (opcional, `null`) |
+| `moneda` | La de la cuenta de ahorro |
+| `objetivo`, `fechaMeta` | Solo `objetivo` (`null` en fijo) |
+| `aporteFijo` | Solo `fijo` (`null` en objetivo) |
+| `frecuencia` | `'mensual'`/`'quincenal'`/`'semanal'` |
+| `dia`, `dow` | Mensual: día 1–31. Semanal: día de la semana (0=dom). Quincenal: ambos `null` (días 15 y último del mes) |
+| `proximo` | ISO. Próxima fecha de aporte |
+| `ultimoAporte` | `{mov, periodo, estado:'aportado'|'saltado'}` para mostrar estado y poder revertir |
+| `creado` | timestamp |
+
+Lo ahorrado **no se guarda**: es la suma de los aportes (`movs` con `meta` = id; cuenta `montoDestino`).
 
 ---
 
@@ -152,6 +193,32 @@ Todo vive bajo el usuario: `users/{uid}/finanzas` (documento de perfil) y sus su
 - **Estados en lista:** Atrasado N días (óxido), vence hoy/mañana/en N días (óxido ≤3, topo ≤avisoDias), "✓ Pagado · próximo DD/MM/AA", "Saltado · próximo…", "Próximo DD/MM/AA".
 - **Inicio:** avisos con botones **Saltar** (recurrentes) y **Pagar**; cifra "Por pagar este mes" = únicos pendientes + recurrentes con `proximo` ≤ fin de mes.
 
+### 4.4b Pagar la tarjeta
+- Registra una **transferencia** de la cuenta bancaria a la tarjeta (`tarjetaPago:true`): baja la deuda y baja la cuenta. No es gasto ni ingreso.
+- Si la tarjeta tiene día de pago, el pago guarda `tarjetaCiclo` = fecha de pago del ciclo actual y marca la tarjeta `pagoHecho` = esa fecha: el aviso desaparece hasta el próximo ciclo.
+- Si se borra ese pago en el Historial y no queda otro pago con el mismo `tarjetaCiclo` para esa tarjeta, `pagoHecho` vuelve a `null` (el aviso regresa).
+- Al editar el movimiento (si sigue siendo transferencia) se conservan `tarjetaPago`, `tarjetaCiclo` y `meta`.
+- "Ya pagué" se mantiene para pagos hechos antes de registrar la tarjeta (marca el ciclo sin movimiento).
+
+### 4.4c Presupuesto: límites de gasto
+- **Períodos:** mensual (del 1 al último día), quincenal (1–15 y 16–último día), semanal (lunes a domingo). Cada período empieza de cero; lo que sobra no pasa al siguiente.
+- **Gastado** = suma de `monto` de los movimientos `tipo:'gasto'` con fecha dentro del período actual, cuya moneda (la de su cuenta) es la del límite y, si es por categoría, de esa categoría. En tarjetas en pesos con cargo en dólares cuenta el monto en pesos. Transferencias (pagos de tarjeta, aportes) no cuentan.
+- **Cada límite muestra:** nombre (categoría o "Límite total"), frecuencia y moneda, "Faltan N días" / "Termina mañana" / "Termina hoy", barra, "Gastado RD$X de RD$Y · Quedan RD$Z" o "· Te pasaste por RD$Z", y el porcentaje.
+- **Color de la barra:** pizarra (#4A6A86 claro / #9DBAD3 oscuro) hasta 80 %; topo #C2B2A3 de 80 % a 100 %; óxido #8E2A33 al pasar el 100 %. (El vino de las demás barras se cambió por pizarra para no confundirlo con el óxido.)
+- **Avisos en Inicio:** "Llevas el 82% de Comida fuera" (o "de tu límite total") al llegar al 80 %; "Te pasaste de Comida fuera" en óxido al pasar el 100 %.
+- **Sobrante:** al terminar un período, por cada frecuencia + moneda: sobrante = total − gastado del límite total; si no hay total, la suma de lo que sobró en cada categoría (las que se pasaron cuentan 0). Solo cuentan los límites creados antes de que empezara el período actual. Si es > 0 y la clave no está en `sobrantesDescartados`, Inicio muestra "Te sobraron RD$X del presupuesto de {noviembre | la quincena del 1 al 15 de diciembre | la semana del 7 al 13 de diciembre}. ¿Lo pasas a ahorro?" con **Pasar a ahorro** (abre Aportar con el monto y selector de meta) y **Ahora no** (guarda la clave). Al aportar el sobrante también se guarda la clave. Nada se mueve solo.
+
+### 4.4d Presupuesto: metas de ahorro
+- **Fechas de aporte:** mensual el `dia` (recortado al último día del mes), semanal el `dow`, quincenal los días 15 y último del mes. Al crear, `proximo` = primera fecha desde hoy (hoy incluido). Al editar, si cambian frecuencia o día, `proximo` se recalcula y `ultimoAporte` se borra.
+- **Aporte sugerido** (con monto y fecha) = (objetivo − ahorrado) / fechas de aporte que quedan desde `proximo` hasta `fechaMeta` (mínimo 1), redondeado hacia arriba al centavo. En aporte fijo, el sugerido es el fijo.
+- **Aportar** registra una **transferencia** de la cuenta de origen a la de ahorro con `meta`. El aporte normal (lista, detalle o aviso) cubre el período que toca: avanza `proximo` y guarda `ultimoAporte`. Si se borra ese aporte, `proximo` vuelve. El aporte de un **sobrante** es extra: suma a lo ahorrado pero no mueve el calendario.
+- **Saltar:** avanza `proximo` sin movimiento (estado "saltado") con Deshacer por 6 s.
+- **Avisos en Inicio** cuando faltan ≤ `avisoDias` días (o ya pasó): "Aporte a {meta}", monto sugerido o fijo, fecha y "toca hoy / mañana / en N días" o "Atrasado N días" (óxido ≤ 3 días, topo después), con **Saltar** y **Aportar**.
+- **Progreso** (con monto): barra, "RD$X de RD$Y · Z%". Sin aportes aún: "Aporte sugerido: RD$N por quincena". Con aportes: ritmo = ahorrado / períodos pasados desde que se creó la meta (mínimo 1); si a ese ritmo la fecha del último aporte necesario cae antes o en `fechaMeta`: "Al ritmo actual llegas el DD/MM/AA"; si no: "Vas atrasada: necesitas RD$N por quincena" (N = sugerido).
+- **Estados:** "toca…"/"Atrasado…" dentro de la anticipación, "✓ Aportado · próximo DD/MM/AA", "Saltado · próximo…", "Próximo aporte DD/MM/AA", "✓ Cumplida".
+- **Cumplida:** con monto, al llegar al 100 % pasa a "Cumplidas" (sin Aportar ni avisos). Las metas cumplidas no salen en el selector de "Pasar a ahorro".
+- **Eliminar meta:** se borra la meta; sus aportes quedan en el Historial como transferencias normales.
+
 ### 4.5 Cuentas por cobrar
 - **Préstamo:** opcional "¿Salió de una de tus cuentas?" → crea transferencia de salida (`cobroRol:'salida'`). Cobros entran como transferencia sin origen (no cuentan como ingreso).
 - **Trabajo o venta:** cobros entran como **ingreso** (categoría "Clientes" sugerida).
@@ -186,6 +253,8 @@ Solo gastos. Fotos > 1.5 MB o > 2200 px se reducen a JPEG 0.85. Cambiar o quitar
 - Descripción: Enter hace salto de línea; Enter en el monto guarda.
 - Transferencia: dos cuentas distintas.
 - Días de tarjeta 1–31. Límite ≥ 0.
+- Límite de gasto: monto > 0; categoría obligatoria si es por categoría; no se repite un límite con el mismo tipo, categoría, frecuencia y moneda ("Ya tienes un límite total mensual en RD$.").
+- Meta: nombre, cuenta de ahorro (bancaria) y, según el tipo, objetivo > 0 con fecha que no haya pasado, o aporte fijo > 0. La cuenta de origen debe ser distinta de la de ahorro.
 - Errores en óxido debajo del formulario; mensajes cortos en una notificación abajo ("Gasto registrado · Cuenta: RD$…").
 
 ---
