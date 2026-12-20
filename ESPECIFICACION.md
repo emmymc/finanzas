@@ -20,7 +20,7 @@ Este documento acompaña al artifact **Finanzas** (prototipo funcional en una so
 
 ## 2. Navegación y pantallas
 
-Barra superior flotante (vidrio, píldora). En pantallas angostas (<1180px) se colapsa a menú desplegable. A la derecha: apariencia (Auto/Claro/Oscuro), ojo para ocultar montos, avatar (lleva a Configuración) y botón **+ Registrar**.
+Barra superior flotante (vidrio, píldora). En pantallas angostas (<1180px) se colapsa a menú desplegable. En la barra no hay botón Inicio: se llega a Inicio tocando el logo (el menú desplegable del celular sí lo conserva). A la derecha: apariencia (Auto/Claro/Oscuro), ojo para ocultar montos, avatar (lleva a Configuración) y botón **+ Registrar**.
 
 | Ruta (hash) | Pantalla | Notas |
 |---|---|---|
