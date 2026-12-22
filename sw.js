@@ -1,5 +1,5 @@
 // Permite abrir la app sin internet. Siempre intenta la versión nueva primero.
-const CACHE = 'finanzas-v6';
+const CACHE = 'finanzas-v7';
 const BASE = ['./', './index.html', './firebase-config.js', './i18n.js', './manifest.json', './icon.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE))); });
 self.addEventListener('activate', e => e.waitUntil(
@@ -18,4 +18,21 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(r, { ignoreSearch: propio }).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );
+});
+
+// Avisos de pagos: los manda la tarea diaria de GitHub (.github/workflows/avisos.yml)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Finanzas', {
+    body: d.body || '', icon: 'icon.png', badge: 'icon.png', tag: d.tag || 'finanzas', data: { url: d.url || './#pagar' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './#pagar', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) { if (w.url.startsWith(self.registration.scope) && 'focus' in w) { w.navigate(url).catch(() => {}); return w.focus(); } }
+    return self.clients.openWindow(url);
+  }));
 });

@@ -368,6 +368,34 @@
     '3. Uso aceptable': '3. Acceptable use', '[Condiciones]': '[Conditions]', '4. Cancelación': '4. Cancellation',
     'Puedes eliminar tu cuenta cuando quieras desde Configuración.': 'You can delete your account whenever you want from Settings.',
     '5. Cambios': '5. Changes', '[Cómo se notifican los cambios]': '[How changes are announced]'
+    ,
+    // rediseño: Inicio, Mis cuentas, Por pagar, análisis, apariencia y notificaciones
+    'Pagos próximos': 'Upcoming payments', 'Ver todos →': 'See all →', 'Ver todo →': 'See all →', 'Gasto del mes': 'Spending this month',
+    'Ver análisis de gastos →': 'See spending analysis →', 'Vence hoy': 'Due today', 'Vence mañana': 'Due tomorrow', 'Sin fecha': 'No date',
+    'vas al ritmo': 'on pace', 'vas más rápido de lo previsto': 'faster than planned',
+    'Pon un límite de gasto o crea una meta de ahorro para verlos aquí.': 'Set a spending limit or create a savings goal to see them here.',
+    'Todavía no hay gastos este mes.': 'No spending this month yet.', 'Hoy': 'Today',
+    'Análisis': 'Analysis', 'Hacia dónde se va tu dinero cada mes.': 'Where your money goes each month.', 'Gastaste': 'You spent',
+    'Gasto más grande': 'Biggest expense', 'Ver detalle': 'See details', 'Promedio por día': 'Daily average', 'Lo que más pesa': 'Biggest share',
+    'Cuando registres gastos, aquí verás cuánto gastaste y en qué.': 'When you record expenses, you’ll see here how much you spent and on what.',
+    'Cuentas': 'Accounts', 'Tarjetas': 'Cards', 'Fecha de corte': 'Statement date', 'Fecha de pago': 'Payment date', 'Acepta dólares': 'Accepts dollars',
+    'Sí': 'Yes', 'No': 'No', 'Últimos movimientos': 'Latest transactions', 'Ver todo en Historial →': 'See everything in History →',
+    'Ya pagué este mes': 'I already paid this month', 'Tarjeta': 'Card', 'Pago hoy': 'Due today', 'Pago mañana': 'Due tomorrow',
+    'Te falta pagar este mes': 'Still to pay this month', 'Te falta pagar': 'Still to pay', 'Pagados este mes': 'Paid this month',
+    'Saltados este mes': 'Skipped this month', 'Más adelante': 'Later', 'Estás al día este mes.': 'You’re all caught up this month.',
+    'Todavía no has registrado pagos este mes.': 'You haven’t recorded any payments this month yet.',
+    'Cada pago recurrente dice cómo está este mes. Al empezar el mes siguiente vuelve solo a pendiente.': 'Each recurring payment shows where it stands this month. When the next month starts, it goes back to pending on its own.',
+    'Marcado como pagado': 'Marked as paid', 'Saltar esta vez': 'Skip this time',
+    'Según el sistema': 'Match system', 'Notificaciones': 'Notifications',
+    'Te llega un aviso a este dispositivo el día que vence un pago o una tarjeta.': 'You get a notification on this device on the day a payment or card is due.',
+    'Probar': 'Test', 'Primero instala la app en tu pantalla de inicio y ábrela desde ahí.': 'First add the app to your Home Screen and open it from there.',
+    'Este dispositivo no permite notificaciones.': 'This device doesn’t allow notifications.',
+    'Están bloqueadas. Actívalas en los ajustes del teléfono para Finanzas.': 'They’re blocked. Turn them on for Finanzas in your phone’s settings.',
+    'Están bloqueadas. Permítelas para este sitio en los ajustes del navegador.': 'They’re blocked. Allow them for this site in your browser settings.',
+    'No se activaron: hace falta tu permiso': 'Not turned on: your permission is needed', 'Listo: te aviso el día que vence cada pago': 'Done: I’ll let you know on the day each payment is due',
+    'No se pudieron activar en este dispositivo': 'Couldn’t turn them on on this device', 'Avisos desactivados en este dispositivo': 'Notifications turned off on this device',
+    'No se pudieron desactivar': 'Couldn’t turn them off', 'Así te llegarán los avisos': 'This is how notifications will look',
+    'Ejemplo: Hoy vence Internet · RD$2,000': 'Example: Internet is due today · RD$2,000', 'No se pudo mostrar la prueba': 'Couldn’t show the test'
   };
   for (const [k, v] of Object.entries(MES)) { D[k] = v; D[k[0].toUpperCase() + k.slice(1)] = v; }
   for (const [k, v] of Object.entries(MES3)) D[k] = v;
@@ -390,6 +418,32 @@
   }
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
+    // rediseño
+    [new RegExp('^' + RD + ' (\\d{2}/\\d{2}/\\d{2})$', 'i'), (_, d, f) => dia(d) + ' ' + f],
+    [new RegExp('^(\\d{1,2}) (' + Object.keys(MES3).join('|') + ')$', 'i'), (_, n, m) => MES3[m.toLowerCase()] + ' ' + n],
+    [/^Vence el (\S+)$/, 'Due $1'],
+    [/^Tarjeta · vence (hoy|mañana)$/, (_, k) => 'Card · due ' + (k === 'hoy' ? 'today' : 'tomorrow')],
+    [/^((?:−)?(?:RD|US)\$[\d,.]+) por encima del límite$/, '$1 over the limit'],
+    [/^((?:RD|US)\$[\d,.]+) (menos|más) que en (\S+)( a esta fecha)?$/, (_, a, k, m, f) => a + (k === 'menos' ? ' less' : ' more') + ' than in ' + mes(m) + (f ? ' by this date' : '')],
+    [/^Lo mismo que en (\S+)( a esta fecha)?$/, (_, m, f) => 'The same as in ' + mes(m) + (f ? ' by this date' : '')],
+    [/^Sin gastos de (\S+) para comparar$/, (_, m) => 'No spending in ' + mes(m) + ' to compare'],
+    [/^Sin gastos en (\S+)$/, (_, m) => 'No spending in ' + mes(m)],
+    [/^Gasto acumulado de (\S+) comparado con (\S+)$/, (_, a, b) => 'Running spending for ' + mes(a) + ' compared with ' + mes(b)],
+    [/^con el (\d+)% de tus gastos\.$/, 'with $1% of your spending.'],
+    [/^(\d+) categorías?$/, (_, n) => pl(n, '# category', '# categories')],
+    [/^Y (\d+) más en Por pagar\.$/, '+$1 more in Bills.'],
+    [/^Pago en (\d+) días$/, 'Due in $1 days'],
+    [/^día (\d+)$/, 'day $1'], [/^Día (\d+)$/, 'Day $1'],
+    [/^de ((?:RD|US)\$[\d,.]+)$/, 'of $1'],
+    [/^Usado (\d+)% del límite$/, '$1% of the limit used'],
+    [/^Abrir (.+)$/, 'Open $1'],
+    [/^Pagado el (\S+)$/, 'Paid on $1'],
+    [/^vuelve el (\S+)$/, 'back on $1'],
+    [/^Faltan ((?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, '$1 of $2 left'],
+    [/^Ya pagaste (.+) este mes\.$/, (_, a) => 'You’ve paid ' + a.replace(/ y /g, ' and ') + ' this month.'],
+    [/^y ((?:RD|US)\$.+)$/, (_, a) => 'and ' + a.replace(/ y /g, ' and ')],
+    [/^((?:RD|US)\$[\d,.]+)( y (?:RD|US)\$[\d,.]+)+$/, a => a.replace(/ y /g, ' and ')],
+    [/^Apariencia: (.+)$/, (_, m) => 'Appearance: ' + x(m)],
     // presupuesto y metas
     [/^((?:−)?(?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, '$1 of $2'],
     [/^Gastado ((?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, 'Spent $1 of $2'],

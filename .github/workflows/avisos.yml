@@ -1,0 +1,36 @@
+# Manda, una vez al día, un aviso a cada teléfono o computadora que activó las notificaciones
+# (Configuración → Notificaciones) si ese día vence un pago o una tarjeta.
+# Necesita dos secretos en GitHub (Settings → Secrets and variables → Actions):
+#   FIREBASE_SERVICE_ACCOUNT  la llave de servicio de Firebase (el archivo .json completo)
+#   VAPID_PRIVATE_KEY         la llave privada de los avisos
+# Si faltan, no manda nada y termina sin error.
+name: Avisos de pagos
+
+on:
+  schedule:
+    - cron: '7 12 * * *'   # 8:07 a. m. en República Dominicana
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scripts/avisos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Enviar los avisos de hoy
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PUBLIC_KEY: BMnBqdeOyND0htMOE_olIi4e50SO3r2PwRQSirxjgNFJQZ6hLnjZ5tQ3LKymh0s9UyEpAJ3RxPNZFyTDgfGud-w
+        run: node enviar.mjs
