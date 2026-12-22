@@ -719,6 +719,39 @@ h1{font-weight:200;font-size:clamp(34px,4.4vw,44px);letter-spacing:-.03em;line-h
 .g-t b{font-weight:400;color:var(--muted)}.g-t span{color:var(--ink)}
 body.ocultar .g-t span{filter:blur(6px)}
 @media(max-width:600px){.g-cap{height:130px}}
+.an{--d1:light-dark(#4E191F,#C9737D);--d2:light-dark(#4A6A86,#9DBAD3);--d3:light-dark(#C2B2A3,#D8CABD);--d4:light-dark(#D99A5B,#F6BE7E);--d5:light-dark(#8FA8BE,#5F7F9C);--d6:light-dark(#8E5A61,#A9787E);--d7:light-dark(#D3DAE0,#3A4A58)}
+.dona{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
+.dona svg{width:200px;height:200px;display:block;overflow:visible}
+.dona circle.s{fill:none;stroke-width:24;cursor:pointer;transition:stroke-width .2s,opacity .2s}
+.dona.foco circle.s{opacity:.3}.dona.foco circle.s.on{opacity:1;stroke-width:30}
+.centro{text-anchor:middle;pointer-events:none;font-family:var(--font)}
+.centro .n{font-size:11px;fill:var(--muted);letter-spacing:.14em;text-transform:uppercase}.centro .m{font-size:19px;font-weight:300;fill:var(--ink)}.centro .p{font-size:12px;fill:var(--muted)}
+.ley{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-width:560px}
+.ley li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;cursor:pointer}
+.ley li:hover,.ley li.on{background:var(--soft)}
+.ley i{width:10px;height:10px;border-radius:50%;flex:none}
+.ley b{font-weight:300;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ley span{font-size:13.5px;white-space:nowrap}.ley em{font-style:normal;color:var(--muted);font-size:13px;width:38px;text-align:right}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px auto 0;max-width:400px}
+.cal .d{font-size:11px;color:var(--muted);text-align:center}
+.cal .c{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:12px;color:var(--muted);cursor:pointer;border:0;padding:0;font-family:inherit;transition:transform .15s}
+.cal .c:hover,.cal .c.on{transform:scale(1.08);outline:1.5px solid var(--ink);outline-offset:1px}
+.cal .c.fut{background:transparent;border:1px dashed var(--line);cursor:default}
+.cal .c.hoy{font-weight:600;color:var(--ink)}
+.an .n0{background:var(--soft)}.an .n1{background:color-mix(in srgb,var(--d1) 22%,var(--soft))}.an .n2{background:color-mix(in srgb,var(--d1) 45%,var(--soft))}.an .n3{background:color-mix(in srgb,var(--d1) 72%,var(--soft));color:#fff}.an .n4{background:var(--d1);color:light-dark(#fff,#141619)}
+.cal .c.n3.hoy,.cal .c.n4.hoy{color:light-dark(#fff,#141619)}
+.escala{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:12px;color:var(--muted);margin:12px auto 0;max-width:400px}
+.escala i{width:14px;height:14px;border-radius:4px}
+.mbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;height:280px;margin-top:22px;position:relative}
+.mbar .b{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;cursor:pointer;border:0;background:none;padding:0;font-family:inherit;color:inherit}
+.mbar .b i{display:block;width:100%;max-width:46px;height:calc((100% - 28px) * var(--p));min-height:2px;border-radius:12px 12px 4px 4px;background:var(--d2);opacity:.38;transition:opacity .2s}
+.mbar .b.act i{background:var(--d1);opacity:1}.mbar .b:hover i,.mbar .b.on i{opacity:.75}.mbar .b.act:hover i,.mbar .b.act.on i{opacity:1}
+.mbar .b span{font-size:12px;color:var(--muted)}.mbar .b.act span{color:var(--ink)}
+.prom{position:absolute;left:0;right:0;border-top:1px dashed var(--muted);opacity:.7;pointer-events:none}
+.prom em{position:absolute;left:0;top:-21px;font-size:11.5px;font-style:normal;color:var(--muted);background:var(--solida,var(--card));padding:1px 7px;border-radius:6px}
+.an-tip{position:fixed;z-index:90;pointer-events:none;white-space:nowrap;font-size:13px;padding:7px 11px;border-radius:10px;background:var(--solida,var(--card));border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.12);display:flex;gap:8px;opacity:0;transition:opacity .12s;left:0;top:0}
+.an-tip.on{opacity:1}.an-tip b{font-weight:400;color:var(--muted)}
+body.ocultar .an-tip span,body.ocultar .ley span,body.ocultar .centro .m,body.ocultar .prom em{filter:blur(6px)}
+@media(max-width:760px){.dona{grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px}.ley{width:100%}.mbar{height:200px}}
 body.ocultar .big,body.ocultar .renglon .m,body.ocultar .filas .num{filter:blur(8px);user-select:none}
 @media(prefers-reduced-motion:reduce){.hola,.hola div{animation-duration:.01s}.hola{animation-delay:1.4s}.tema .tp,.tema button{transition:none}}
 </style>
@@ -1124,6 +1157,63 @@ function filaHist(m){
 }
 const pillsHist=t=>{const cnt=k=>k==='todos'?S.movs.length:S.movs.filter(m=>m.tipo===k).length;return `<div class="pills" role="tablist">${[['todos','Todos'],['gasto','Gastos'],['ingreso','Ingresos'],['transferencia','Transferencias']].map(([k,l])=>`<button class="pill ${t===k?'on':''}" data-act="hist-tab" data-t="${k}">${l} <i>${cnt(k)}</i></button>`).join('')}<button class="pill ${t==='analisis'?'on':''}" data-act="hist-tab" data-t="analisis">Análisis</button></div>`};
 /* análisis de gastos de un mes: total, el gasto más grande y en qué categoría se va más */
+/* ---------- análisis visual: dona por categoría, calendario del mes y últimos 6 meses ---------- */
+function donaCats(cats,tot,cur,mesN){
+ let ls=cats;if(cats.length>7){const resto=cats.slice(6);ls=[...cats.slice(0,6),{c:'_otras',v:r2(resto.reduce((a,x)=>a+x.v,0)),n:'Otras · '+resto.length+' categorías'}]}
+ const R=78,C=2*Math.PI*R,gap=ls.length>1?C*.006:0;let off=0;
+ const segs=ls.map((x,i)=>{const L=x.v/tot*C,sg=`<circle class="s" data-dn="${i}" r="${R}" cx="100" cy="100" stroke="var(--d${i+1})" stroke-dasharray="${Math.max(L-gap,.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)"/>`;off+=L;return sg}).join('');
+ const pct=v=>Math.round(v/tot*100);
+ return `<section class="card k ancho"><div class="sh-t"><h2 class="lbl">Por categoría</h2><span class="muted" style="font-size:13px">${cats.length===1?'1 categoría':cats.length+' categorías'}</span></div>
+ <div class="dona" data-cur="${cur}" data-tot="${tot}" data-mes="${esc(mesN)}" data-d='${esc(JSON.stringify(ls.map(x=>[x.n,x.v,pct(x.v)])))}'>
+  <svg viewBox="0 0 200 200" role="img" aria-label="Gasto por categoría">${segs}<text class="centro" x="100" y="84"><tspan class="n" x="100">Total</tspan><tspan class="m num" x="100" dy="30">${fmtC(Math.round(tot),cur)}</tspan><tspan class="p" x="100" dy="22">${esc(mesN)}</tspan></text></svg>
+  <ul class="ley">${ls.map((x,i)=>`<li data-dn="${i}" tabindex="0"><i style="background:var(--d${i+1})"></i><b>${esc(x.n)}</b><span class="num">${fmtC(x.v,cur)}</span><em>${pct(x.v)}%</em></li>`).join('')}</ul>
+ </div></section>`;
+}
+function calendarioGasto(ms,y,mm,hoyD,cur){
+ const n=new Date(y,mm,0).getDate(),ini=(new Date(y,mm-1,1).getDay()+6)%7,v=new Array(n).fill(0);
+ ms.forEach(m=>{const d=+m.fecha.slice(8,10);if(d>=1&&d<=n)v[d-1]+=+m.monto||0});
+ const max=Math.max(...v,1),niv=x=>x<=0?0:x<max*.08?1:x<max*.25?2:x<max*.6?3:4;
+ const ini3=(I18N&&I18N.lang==='en')?['M','T','W','T','F','S','S']:['L','M','M','J','V','S','D'];
+ const cel=Array.from({length:ini},()=>'<span></span>').join('')+v.map((x,i)=>{const d=i+1;if(hoyD&&d>hoyD)return `<span class="c fut">${d}</span>`;const nv=niv(x);return `<button type="button" class="c n${nv}${d===hoyD?' hoy':''}" data-tip="${d} ${MES3C[mm-1]}" data-tip2="${x?fmtC(r2(x),cur):'Sin gastos'}" aria-label="${d} ${MES3C[mm-1]}: ${x?fmtC(r2(x),cur):'Sin gastos'}">${d}</button>`}).join('');
+ return `<section class="card k"><div class="sh-t"><h2 class="lbl">Cada día</h2><span class="muted" style="font-size:13px">Más oscuro, más gasto</span></div>
+ <div class="cal">${ini3.map(d=>`<span class="d">${d}</span>`).join('')}${cel}</div>
+ <div class="escala" aria-hidden="true">Menos ${[0,1,2,3,4].map(i=>`<i class="n${i}"></i>`).join('')} Más</div></section>`;
+}
+function barrasMeses(k,cur){
+ const [y,m]=k.split('-').map(Number),ls=[];
+ for(let i=5;i>=0;i--){const d=new Date(y,m-1-i,1),kk=d.getFullYear()+'-'+pad(d.getMonth()+1);ls.push({kk,mo:d.getMonth(),v:r2(S.movs.filter(x=>x.tipo==='gasto'&&(x.fecha||'').startsWith(kk)&&monedaMov(x)===cur).reduce((a,x)=>a+(+x.monto||0),0))})}
+ const mx=Math.max(...ls.map(x=>x.v),1)*1.1,prev=ls.slice(0,5).filter(x=>x.v>0),prom=prev.length?prev.reduce((a,x)=>a+x.v,0)/prev.length:0;
+ const enCurso=k===hoy().slice(0,7);
+ return `<section class="card k"><div class="sh-t"><h2 class="lbl">Últimos 6 meses</h2>${enCurso?`<span class="muted" style="font-size:13px">${MESC[m-1]} va en curso</span>`:''}</div>
+ <div class="mbar">${ls.map((x,i)=>`<button type="button" class="b${i===5?' act':''}" data-tip="${MESC[x.mo]}" data-tip2="${fmtC(Math.round(x.v),cur)}" aria-label="${MESC[x.mo]}: ${fmtC(Math.round(x.v),cur)}"><i style="--p:${(x.v/mx).toFixed(3)}"></i><span>${MESC[x.mo].slice(0,3)}</span></button>`).join('')}
+ ${prom?`<div class="prom" style="bottom:calc(28px + (100% - 28px) * ${(prom/mx).toFixed(3)})"><em class="num">Promedio ${fmtC(Math.round(prom),cur)}</em></div>`:''}</div></section>`;
+}
+/* cajita y centro de la dona */
+function cajita(){let t=$('#an-tip');if(!t){t=document.createElement('div');t.id='an-tip';t.className='an-tip';t.innerHTML='<b></b><span class="num"></span>';t.setAttribute('aria-hidden','true');document.body.appendChild(t)}return t}
+function mostrarCajita(el){
+ const t=cajita(),r=(el.querySelector('i')||el).getBoundingClientRect();
+ t.querySelector('b').textContent=T(el.dataset.tip);t.querySelector('span').textContent=T(el.dataset.tip2);
+ document.querySelectorAll('[data-tip].on').forEach(x=>x!==el&&x.classList.remove('on'));el.classList.add('on');
+ t.classList.add('on');const w=t.offsetWidth;let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(innerWidth-w-8,x));
+ t.style.left=x+'px';t.style.top=(r.top-t.offsetHeight-10)+'px';
+}
+function ocultarCajita(){const t=$('#an-tip');if(t)t.classList.remove('on');document.querySelectorAll('[data-tip].on').forEach(x=>x.classList.remove('on'))}
+function focoDona(d,i){
+ const dt=JSON.parse(d.dataset.d),[n,m,p]=d.querySelector('.centro').children;
+ d.classList.toggle('foco',i!=null);d.querySelectorAll('[data-dn]').forEach(e=>e.classList.toggle('on',+e.dataset.dn===i));
+ if(i==null){n.textContent=T('Total');m.textContent=fmtC(Math.round(+d.dataset.tot),d.dataset.cur);p.textContent=T(d.dataset.mes)}
+ else{const x=dt[i];n.textContent=T(x[0].split(' · ')[0]);m.textContent=fmtC(x[1],d.dataset.cur);p.textContent=T(x[2]+'% del mes')}
+}
+document.addEventListener('pointerover',e=>{if(!e.target.closest)return;const tp=e.target.closest('[data-tip]');if(tp&&e.pointerType==='mouse')mostrarCajita(tp);
+ const dn=e.target.closest('[data-dn]');if(dn)focoDona(dn.closest('.dona'),+dn.dataset.dn)});
+document.addEventListener('pointerout',e=>{if(!e.target.closest)return;const to=e.relatedTarget;
+ const d=e.target.closest('.dona');if(d&&!(to&&d.contains(to)&&to.closest('[data-dn]')))focoDona(d,null);
+ const tp=e.target.closest('[data-tip]');if(tp&&e.pointerType==='mouse'&&!(to&&to.closest&&to.closest('[data-tip]')))ocultarCajita()});
+document.addEventListener('click',e=>{const tp=e.target.closest&&e.target.closest('[data-tip]');if(tp){mostrarCajita(tp);return}
+ const dn=e.target.closest&&e.target.closest('[data-dn]');if(dn){focoDona(dn.closest('.dona'),+dn.dataset.dn);return}
+ ocultarCajita();document.querySelectorAll('.dona.foco').forEach(d=>focoDona(d,null))});
+document.addEventListener('focusin',e=>{const tp=e.target.closest&&e.target.closest('[data-tip]');if(tp)mostrarCajita(tp);const dn=e.target.closest&&e.target.closest('[data-dn]');if(dn)focoDona(dn.closest('.dona'),+dn.dataset.dn)});
+addEventListener('scroll',ocultarCajita,{passive:true});addEventListener('hashchange',ocultarCajita);
 function vAnalisis(){
  const meses=[...new Set(S.movs.filter(m=>m.tipo==='gasto').map(m=>(m.fecha||'').slice(0,7)).filter(Boolean))].sort().reverse();
  const actual=hoy().slice(0,7);if(!meses.includes(actual))meses.unshift(actual);
@@ -1143,10 +1233,9 @@ function vAnalisis(){
   <div class="an">
    <section class="card k"><h2 class="lbl">Gastaste</h2>${grande(tot,cur)}<p>${comp}</p><p>Promedio por día: <span class="num" style="color:var(--ink)">${fmtC(tot/dias,cur)}</span></p></section>
    <section class="card k dest"><h2 class="lbl">Gasto más grande</h2><b>${esc(descPlano(mayor))}</b><p>${esc(catTxt(mayor))} · ${isoADmy(mayor.fecha)}</p>${grande(mayor.monto,cur).replace('class="big num"','class="big num" style="font-size:30px;margin-top:14px;display:block"')}<button type="button" class="tlink" style="margin-top:16px" data-act="editar-mov" data-id="${mayor.id}">Ver detalle</button></section>
-   <section class="card k ancho"><div class="sh-t"><h2 class="lbl">Por categoría</h2><span class="muted" style="font-size:13px">${cats.length===1?'1 categoría':cats.length+' categorías'}</span></div>
-    <p style="margin:14px 0 6px;color:var(--ink);font-size:15px">Lo que más pesa: <b style="font-weight:400">${esc(top.n)}</b>, con el ${Math.round(top.v/tot*100)}% de tus gastos.</p>
-    ${cats.map(x=>`<div class="cat-r"><div class="sh-t"><span style="font-size:15px">${esc(x.n)}</span><span class="num" style="font-size:14px">${fmtC(x.v,cur)} <span class="muted">· ${Math.round(x.v/tot*100)}%</span></span></div><div class="barra" aria-hidden="true"><i style="width:${(x.v/top.v*100).toFixed(1)}%"></i></div></div>`).join('')}
-   </section>
+   ${donaCats(cats,tot,cur,MESES[mm-1])}
+   ${calendarioGasto(ms,y,mm,esActual?dia:0,cur)}
+   ${barrasMeses(k,cur)}
   </div>`}).filter(Boolean).join('');
  return `<div class="head"><div><h1>Historial</h1><p>Hacia dónde se va tu dinero cada mes.</p></div></div>${pillsHist('analisis')}
  <div class="filtros"><div class="campo"><label for="an-mes">Mes</label><select id="an-mes">${meses.map(x=>{const[yy,m2]=x.split('-');return `<option value="${x}" ${x===k?'selected':''}>${MESC[+m2-1]} ${yy}</option>`}).join('')}</select></div></div>

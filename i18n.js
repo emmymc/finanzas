@@ -395,6 +395,8 @@
     'No se activaron: hace falta tu permiso': 'Not turned on: your permission is needed', 'Listo: te aviso el día que vence cada pago': 'Done: I’ll let you know on the day each payment is due',
     'No se pudieron activar en este dispositivo': 'Couldn’t turn them on on this device', 'Avisos desactivados en este dispositivo': 'Notifications turned off on this device',
     'No se pudieron desactivar': 'Couldn’t turn them off', 'Así te llegarán los avisos': 'This is how notifications will look',
+    'Cada día': 'Each day', 'Más oscuro, más gasto': 'Darker means more spending', 'Menos': 'Less', 'Más': 'More', 'Últimos 6 meses': 'Last 6 months',
+    'Sin gastos': 'No spending', 'Total': 'Total', 'Otras': 'Other', 'Gasto por categoría': 'Spending by category',
     'Ejemplo: Hoy vence Internet · RD$2,000': 'Example: Internet is due today · RD$2,000', 'No se pudo mostrar la prueba': 'Couldn’t show the test'
   };
   for (const [k, v] of Object.entries(MES)) { D[k] = v; D[k[0].toUpperCase() + k.slice(1)] = v; }
@@ -419,6 +421,11 @@
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
     // rediseño
+    [/^(\S+) va en curso$/, (_, m) => mes(m) + ' is still going'],
+    [/^Promedio ((?:RD|US)\$[\d,.]+)$/, 'Average $1'],
+    [/^(\d+)% del mes$/, '$1% of the month'],
+    [new RegExp('^(' + Object.keys(MES3).join('|') + ')$', 'i'), m => MES3[m.toLowerCase()]],
+    [/^(\d{1,2} \S+|\S+): ((?:RD|US)\$[\d,.]+|Sin gastos)$/, (_, a, b) => x(a) + ': ' + (b === 'Sin gastos' ? 'No spending' : b)],
     [new RegExp('^' + RD + ' (\\d{2}/\\d{2}/\\d{2})$', 'i'), (_, d, f) => dia(d) + ' ' + f],
     [new RegExp('^(\\d{1,2}) (' + Object.keys(MES3).join('|') + ')$', 'i'), (_, n, m) => MES3[m.toLowerCase()] + ' ' + n],
     [/^Vence el (\S+)$/, 'Due $1'],
