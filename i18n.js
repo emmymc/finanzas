@@ -395,6 +395,14 @@
     'No se activaron: hace falta tu permiso': 'Not turned on: your permission is needed', 'Listo: te aviso el día que vence cada pago': 'Done: I’ll let you know on the day each payment is due',
     'No se pudieron activar en este dispositivo': 'Couldn’t turn them on on this device', 'Avisos desactivados en este dispositivo': 'Notifications turned off on this device',
     'No se pudieron desactivar': 'Couldn’t turn them off', 'Así te llegarán los avisos': 'This is how notifications will look',
+    'Patrimonio': 'Net worth', 'Lo que tienes menos lo que debes': 'What you have minus what you owe', 'Tienes y debes': 'What you have and owe',
+    'Deuda por tarjeta': 'Debt by card', 'Debes': 'You owe', 'en tarjetas': 'on cards', 'No debes nada en tarjetas.': 'You don’t owe anything on cards.',
+    'La gráfica aparece cuando tengas movimientos de más de un mes.': 'The chart appears once you have transactions from more than one month.',
+    'Patrimonio mes a mes': 'Net worth by month', 'Sin cuentas todavía': 'No accounts yet', 'Agrega tus cuentas y tarjetas para ver tu patrimonio.': 'Add your accounts and cards to see your net worth.',
+    'Buscar movimientos': 'Search transactions', 'Borrar': 'Clear', 'Sin resultados': 'No results', '1 tarjeta': '1 card',
+    'Pagos que vencen': 'Payments due', 'El día que vence un pago o una tarjeta.': 'On the day a payment or card is due.',
+    'Al llegar al 80% de un límite y si te pasas.': 'When a limit reaches 80% and if you go over.', 'Avisos activados': 'Notifications on', 'Avisos desactivados': 'Notifications off',
+    'Te llegan avisos a este dispositivo cuando vence un pago y cuando un presupuesto se acerca a su límite.': 'You get notifications on this device when a payment is due and when a budget gets close to its limit.',
     'Cada día': 'Each day', 'Más oscuro, más gasto': 'Darker means more spending', 'Menos': 'Less', 'Más': 'More', 'Últimos 6 meses': 'Last 6 months',
     'Sin gastos': 'No spending', 'Total': 'Total', 'Otras': 'Other', 'Gasto por categoría': 'Spending by category',
     'Ejemplo: Hoy vence Internet · RD$2,000': 'Example: Internet is due today · RD$2,000', 'No se pudo mostrar la prueba': 'Couldn’t show the test'
@@ -421,6 +429,18 @@
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
     // rediseño
+    [/^(\d+) resultados?( en todos los meses)?$/, (_, n, t) => pl(n, '# result', '# results') + (t ? ' across all months' : '')],
+    [/^No hay movimientos con «(.+)»\.$/, 'No transactions match “$1”.'],
+    [/^(\d+) tarjetas$/, '$1 cards'],
+    [/^(\d+)% de tu deuda$/, '$1% of your debt'],
+    [/^Mejoraste (−?-?(?:RD|US)\$[\d,.]+) desde (\S+)\.$/, (_, a, m) => 'You improved ' + a + ' since ' + mes(m) + '.'],
+    [/^Tu patrimonio bajó (−?-?(?:RD|US)\$[\d,.]+) desde (\S+)\.$/, (_, a, m) => 'Your net worth dropped ' + a + ' since ' + mes(m) + '.'],
+    [/^Desde (\S+), mejoraste (−?-?(?:RD|US)\$[\d,.]+)\.$/, (_, m, a) => 'Since ' + mes(m) + ', you improved ' + a + '.'],
+    [/^Desde (\S+), tu patrimonio bajó (−?-?(?:RD|US)\$[\d,.]+)\.$/, (_, m, a) => 'Since ' + mes(m) + ', your net worth dropped ' + a + '.'],
+    [/^Igual que en (\S+)\.$/, (_, m) => 'Same as in ' + mes(m) + '.'],
+    [/^La deuda (bajó|subió) (−?-?(?:RD|US)\$[\d,.]+) desde (\S+)\.$/, (_, k, a, m) => 'Your debt went ' + (k === 'bajó' ? 'down ' : 'up ') + a + ' since ' + mes(m) + '.'],
+    [/^(\S+): Tienes (−?-?(?:RD|US)\$[\d,.]+) · Debes (−?-?(?:RD|US)\$[\d,.]+)$/, (_, m, a, b) => mes(m) + ': You have ' + a + ' · You owe ' + b],
+    [/^Tienes (−?-?(?:RD|US)\$[\d,.]+)$/, 'You have $1'], [/^Debes (−?-?(?:RD|US)\$[\d,.]+)$/, 'You owe $1'],
     [/^(\S+) va en curso$/, (_, m) => mes(m) + ' is still going'],
     [/^Promedio ((?:RD|US)\$[\d,.]+)$/, 'Average $1'],
     [/^(\d+)% del mes$/, '$1% of the month'],

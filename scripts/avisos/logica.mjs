@@ -50,3 +50,55 @@ export function mensaje(items, lang, hoy) {
     url: './#pagar', tag: 'pagos-' + hoy
   };
 }
+
+// ---------- presupuestos: mismo cálculo que la app ----------
+const pad = n => String(n).padStart(2, '0');
+const isoUTC = d => d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+const MESES = { es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+
+/** Período (mensual, quincenal o semanal) que contiene la fecha AAAA-MM-DD. */
+export function periodoDe(frec, f) {
+  const [y, m, d] = f.split('-').map(Number), ult = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  if (frec === 'semanal') {
+    const x = new Date(Date.UTC(y, m - 1, d)), l = new Date(x); l.setUTCDate(d - ((x.getUTCDay() + 6) % 7));
+    const s = new Date(l); s.setUTCDate(l.getUTCDate() + 6);
+    return { frec, clave: isoUTC(l), ini: isoUTC(l), fin: isoUTC(s) };
+  }
+  if (frec === 'quincenal') { const q1 = d <= 15; return { frec, clave: y + '-' + pad(m) + '-Q' + (q1 ? 1 : 2), ini: y + '-' + pad(m) + '-' + (q1 ? '01' : '16'), fin: y + '-' + pad(m) + '-' + (q1 ? '15' : pad(ult)) }; }
+  return { frec: 'mensual', clave: y + '-' + pad(m), ini: y + '-' + pad(m) + '-01', fin: y + '-' + pad(m) + '-' + pad(ult) };
+}
+
+/** Límites que llegaron al 80% o se pasaron y aún no se avisaron en este período. */
+export function alertasPresupuesto({ presupuestos = [], movs = [], cuentas = [], cats = [] }, hoy, avisados = {}) {
+  const cta = Object.fromEntries(cuentas.map(c => [c.id, c])), cat = Object.fromEntries(cats.map(c => [c.id, c]));
+  const monedaMov = m => cta[m.cuenta]?.moneda || cta[m.cuentaDestino]?.moneda || 'DOP';
+  const out = [];
+  for (const l of presupuestos) {
+    const lim = +l.monto || 0; if (lim <= 0) continue;
+    const cur = l.moneda || 'DOP', p = periodoDe(l.frecuencia || 'mensual', hoy);
+    const g = movs.filter(m => m.tipo === 'gasto' && m.fecha && m.fecha >= p.ini && m.fecha <= p.fin && monedaMov(m) === cur && (l.tipo === 'total' || m.cat === l.cat))
+      .reduce((a, m) => a + (+m.monto || 0), 0);
+    const pct = g / lim * 100, nivel = pct >= 100 ? 100 : pct >= 80 ? 80 : 0;
+    if (!nivel) continue;
+    const ya = avisados[l.id];
+    if (ya && ya.clave === p.clave && ya.nivel >= nivel) continue;
+    const nombre = l.tipo === 'total' ? null : (cat[l.cat]?.nombre || null);
+    if (l.tipo !== 'total' && !nombre) continue;
+    out.push({ id: l.id, clave: p.clave, nivel, pct: Math.floor(pct), gastado: Math.round(g * 100) / 100, limite: lim, moneda: cur, nombre, frec: p.frec, mes: +hoy.slice(5, 7) - 1 });
+  }
+  return out;
+}
+
+/** Texto del aviso de presupuesto. */
+export function mensajePresupuesto(a, lang) {
+  const en = lang === 'en', quien = a.nombre || (en ? 'your total limit' : 'tu límite total');
+  const per = a.frec === 'mensual' ? (en ? MESES.en[a.mes] : 'de ' + MESES.es[a.mes]) : a.frec === 'quincenal' ? (en ? 'this half-month' : 'de esta quincena') : (en ? 'this week' : 'de esta semana');
+  if (a.nivel === 100) {
+    const sobra = Math.round((a.gastado - a.limite) * 100) / 100;
+    if (sobra < 0.005) return { title: en ? 'You reached the limit for ' + quien : 'Llegaste al límite de ' + quien, body: en ? fmt(a.limite, a.moneda) + ' spent ' + (a.frec === 'mensual' ? 'in ' + per : per) + '.' : 'Gastaste ' + fmt(a.limite, a.moneda) + ' ' + per + '.', url: './#presupuesto', tag: 'pres-' + a.id };
+    return { title: en ? 'You went over on ' + quien : 'Te pasaste en ' + quien, body: en ? fmt(sobra, a.moneda) + ' over the limit for ' + per + '.' : fmt(sobra, a.moneda) + ' por encima del límite ' + per + '.', url: './#presupuesto', tag: 'pres-' + a.id };
+  }
+  const queda = Math.round((a.limite - a.gastado) * 100) / 100;
+  return { title: en ? "You've used " + a.pct + '% of ' + quien : 'Llevas ' + a.pct + '% de ' + quien, body: en ? fmt(queda, a.moneda) + ' left for the rest of ' + per + '.' : 'Te quedan ' + fmt(queda, a.moneda) + ' para el resto ' + per + '.', url: './#presupuesto', tag: 'pres-' + a.id };
+}
