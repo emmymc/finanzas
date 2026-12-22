@@ -710,6 +710,15 @@ h1{font-weight:200;font-size:clamp(34px,4.4vw,44px);letter-spacing:-.03em;line-h
  .mon .filas>*{flex-wrap:wrap;column-gap:6px;row-gap:1px}.mon .filas>* span:first-child{white-space:nowrap}.mon .filas>* span:last-child{margin-left:auto;white-space:nowrap}
  .sh-t:has(.leyenda){flex-wrap:wrap}.leyenda{width:100%;order:3;margin-top:8px}}
 @media(max-width:385px){nav.top .lg span{display:none}}
+.graf svg{touch-action:pan-y;cursor:crosshair}
+.g-cap{position:absolute;left:0;right:0;top:0;height:170px;pointer-events:none;opacity:0;transition:opacity .15s}
+.g-cap.on{opacity:1}
+.g-l{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--muted);opacity:.55}
+.g-p{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+.g-t{position:absolute;white-space:nowrap;font-size:12.5px;line-height:1.3;padding:7px 10px;border-radius:10px;background:var(--solida,var(--bg));border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.08);display:flex;gap:8px;align-items:baseline}
+.g-t b{font-weight:400;color:var(--muted)}.g-t span{color:var(--ink)}
+body.ocultar .g-t span{filter:blur(6px)}
+@media(max-width:600px){.g-cap{height:130px}}
 body.ocultar .big,body.ocultar .renglon .m,body.ocultar .filas .num{filter:blur(8px);user-select:none}
 @media(prefers-reduced-motion:reduce){.hola,.hola div{animation-duration:.01s}.hola{animation-delay:1.4s}.tema .tp,.tema button{transition:none}}
 </style>
@@ -898,17 +907,37 @@ function tarjetaGasto(){
  const pv=hayPrev?prev.slice(0,n):[];
  const tog=curs.length>1?`<span class="cur-t">${curs.map(c=>`<button type="button" data-act="gra-cur" data-c="${c}" class="${c===cur?'on':''}">${SIM[c]}</button>`).join('')}</span>`:'';
  const xh=n>1?(dh-1)/(n-1)*100:0,et=[[0,'1 '+MESES[mo].slice(0,3)]];if(Math.abs(xh-14/(n-1)*100)>9)et.push([14/(n-1)*100,'15']);et.push([xh,'Hoy','hoy']);if(100-xh>9)et.push([100,String(n)]);
- const graf=tot||hayPrev?`<div class="graf"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gasto acumulado de ${MESES[mo]} comparado con ${MESES[pm]}">
+ const graf=tot||hayPrev?`<div class="graf" data-n="${n}" data-m="${mo}" data-cur="${cur}" data-v="${act.map(v=>r2(v)).join(',')}" data-max="${max}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gasto acumulado de ${MESES[mo]} comparado con ${MESES[pm]}">
   <path d="M0 ${H-.5}H${W}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>
   ${pv.length?`<path d="${linea(pv)}" fill="none" stroke="var(--muted)" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/>`:''}
   <path d="${linea(act)} L${X(dh-1)} ${H} L0 ${H} Z" fill="currentColor" fill-opacity=".05"/>
   <path d="${linea(act)}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
   <path d="M${X(dh-1)} ${Y(tot)}V${H}" stroke="currentColor" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>
- </svg><div class="ejes" aria-hidden="true">${et.map(([p,t,c],i)=>`<span class="${c||''}" style="left:${p.toFixed(1)}%">${t}</span>`).join('')}</div></div>`:`<p class="muted" style="margin:18px 0 0">Todavía no hay gastos este mes.</p>`;
+ </svg><div class="g-cap" aria-hidden="true"><i class="g-l"></i><i class="g-p"></i><div class="g-t"><b></b><span class="num"></span></div></div><div class="ejes" aria-hidden="true">${et.map(([p,t,c],i)=>`<span class="${c||''}" style="left:${p.toFixed(1)}%">${t}</span>`).join('')}</div></div>`:`<p class="muted" style="margin:18px 0 0">Todavía no hay gastos este mes.</p>`;
  return `<section class="card k"><div class="sh-t"><span style="display:flex;align-items:baseline;flex-wrap:wrap"><h2 class="lbl">Gasto del mes</h2>${tog}</span><span class="leyenda" aria-hidden="true"><span><i></i>${MESC[mo]}</span>${hayPrev?`<span><i class="p"></i>${MESC[pm]}</span>`:''}</span></div>
  <div style="display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-top:18px">${grande(tot,cur).replace('class="big num"','class="big num" style="font-size:clamp(34px,4vw,44px)"')}<span class="muted" style="font-size:14px">${comp}</span></div>
  ${graf}<a class="tlink" style="margin-top:18px" href="#historial" data-act="ir-analisis">Ver análisis de gastos →</a></section>`;
 }
+/* gráfica del gasto: el puntito sigue el puntero (o el dedo) y dice la fecha y lo que llevabas gastado */
+const MES3C=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function marcarGraf(g,clientX){
+ const sv=g.querySelector('svg'),cap=g.querySelector('.g-cap');if(!sv||!cap)return;
+ const v=g.dataset.v.split(',').map(Number),n=+g.dataset.n,max=+g.dataset.max,r=sv.getBoundingClientRect();
+ if(!v.length||!r.width)return;
+ const i=Math.max(0,Math.min(v.length-1,Math.round((clientX-r.left)/r.width*(n-1)))),x=n>1?i/(n-1)*100:0,y=(1-v[i]/max)*100;
+ cap.style.height=r.height+'px';
+ cap.querySelector('.g-l').style.left=x+'%';
+ const p=cap.querySelector('.g-p');p.style.left=x+'%';p.style.top=y+'%';
+ const t=cap.querySelector('.g-t');
+ t.querySelector('b').textContent=T((i+1)+' '+MES3C[+g.dataset.m]);
+ t.querySelector('span').textContent=fmtC(v[i],g.dataset.cur);
+ t.style.left=x+'%';t.style.transform=`translate(${x<18?'-8px':x>82?'calc(-100% + 8px)':'-50%'},${y<35?'14px':'calc(-100% - 14px)'})`;t.style.top=y+'%';
+ cap.classList.add('on');
+}
+const soltarGraf=()=>document.querySelectorAll('.g-cap.on').forEach(c=>c.classList.remove('on'));
+document.addEventListener('pointermove',e=>{const g=e.target.closest&&e.target.closest('.graf');if(g&&e.target.closest('svg'))marcarGraf(g,e.clientX);else if(e.pointerType==='mouse')soltarGraf()});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest&&e.target.closest('.graf');if(g&&e.target.closest('svg'))marcarGraf(g,e.clientX);else soltarGraf()});
+document.addEventListener('scroll',()=>{if(matchMedia('(hover:none)').matches)soltarGraf()},{passive:true});
 function vInicio(){
  const curs=monedasEnUso(),mo=new Date().getMonth();
  const cab=`<header class="ini-h"><span class="lbl">${diaHoyTxt()}</span><h1 style="margin-top:8px">${MESC[mo]}</h1></header>`;
