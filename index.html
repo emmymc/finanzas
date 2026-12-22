@@ -255,6 +255,8 @@ input.err,select.err,textarea.err{border-color:var(--ox)}
 .sh-acc .btn{width:100%}
 .sh-acc.dos{grid-template-columns:1fr 1fr}
 .sh-acc.dos .ancho{grid-column:1/-1}
+.sh-acc .del-l{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:6px;color:var(--ox-ink);font-size:14px;margin-top:4px;width:auto}
+.sh-acc .del-l svg{width:16px;height:16px}
 .sh-acc .pin{width:17px;height:17px}
 .renglon b .pin{width:14px;height:14px;vertical-align:-2px;margin-right:5px;color:var(--azul)}
 .sep-fij{height:10px}
@@ -1124,7 +1126,7 @@ function vPatrimonio(){
 }
 /* fichas de un pago y de una cuenta por cobrar: primero se ve, y desde ahí se edita */
 function fichaHTML(k,id,lbl,titulo,cuerpo,movs,acciones){
- const n=acciones.length;
+ const n=acciones.filter(a=>!a.includes('del-l')).length;
  return `<div class="modal sheet detalle cd" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" data-k="${k}" data-id="${id}"><div class="card">
   <div class="sh-head"><div><span class="lbl">${lbl}</span><h2 style="margin-top:8px;font-weight:400;font-size:22px">${esc(titulo)}</h2></div><button type="button" class="ico" data-cd="cerrar" aria-label="Cerrar">${xIcon}</button></div>
   ${cuerpo}
@@ -1164,6 +1166,38 @@ function abrirCobro(id){
  $('#dlg').innerHTML=fichaHTML('cobro',id,'Cuenta por cobrar',c.quien,cuerpo,movsFicha('Pagos recibidos',ms,cur,'+'),acc);
  $('.cd [data-cd=cerrar]').focus();
 }
+/* fichas de un límite y de una meta (como las de Cuentas) */
+function volverFicha(k,id){const ed=S.vista==='editar-'+k;S.presTab=k==='meta'?'ahorro':'gastos';if(ed&&id)addEventListener('hashchange',()=>setTimeout(()=>k==='limite'?abrirLimite(id):abrirMeta(id),30),{once:true});irA('presupuesto')}
+const borrarFicha=t=>`<button type="button" class="tlink del-l" data-cd="borrar">${ICON.basura}${t}</button>`;
+function abrirLimite(id){
+ const l=limite(id);if(!l)return;
+ const e=estadoLim(l),cur=l.moneda||'DOP',ms=gastosLim(l,e.p).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ const cuerpo=`<div class="lim-top"><span class="badge b-gris">${rangoTxt(e.p)}</span><span class="badge ${e.pct>100?'b-ox':'b-dur'}">${finTxt(e.p)}</span></div>
+  <div class="lim-big num ${e.pct>100?'neg':''}">${Math.round(e.pct)}%</div>
+  <div class="meter ancho lim grande" style="margin-top:12px"><i class="${claseMeter(e.pct)}" style="width:${Math.min(100,e.pct).toFixed(1)}%"></i></div>
+  <p class="muted" style="margin:10px 0 0;font-size:14px">${textoLim(e,cur)}</p>
+  <dl class="dt">${filaDt('Frecuencia',FRECP[l.frecuencia]||'Mensual')}${filaDt('Moneda',cur==='USD'?'Dólares':'Pesos')}</dl>`;
+ const lista=ms.length?movsFicha(ms.length>4?'Gastos del período · '+ms.length:'Gastos del período',ms,cur,'−'):'<p class="dt-l">Gastos del período</p><p class="muted" style="margin:4px 0 0;font-size:14px">Todavía no hay gastos en este período.</p>';
+ $('#dlg').innerHTML=fichaHTML('limite',id,'Límite de gasto',nombreLim(l),cuerpo,lista,[`<button type="button" class="btn" data-cd="editar">${ICON.lapiz}Editar</button>`,borrarFicha('Eliminar límite')]);
+ $('.cd [data-cd=cerrar]').focus();
+}
+function abrirMeta(id){
+ const g=meta(id);if(!g)return;
+ const cur=monedaMeta(g),ok=cumplida(g),ca=cuenta(g.cuentaAhorro),co=cuenta(g.cuentaOrigen),obj=g.tipo==='objetivo';
+ const cuando=g.frecuencia==='quincenal'?'Días 15 y último del mes':g.frecuencia==='semanal'?'Cada '+DSEM[g.dow??1]:'Día '+(g.dia||1)+' de cada mes';
+ const cuerpo=`<div class="lim-top">${estadoMeta(g)}</div>
+  <span class="muted" style="display:block;font-size:13px;margin-top:14px">Ahorrado</span>${grande(ahorradoMeta(g),cur).replace('class="big num"','class="big num" style="display:block;font-size:44px;margin-top:4px"')}
+  ${obj?progresoMeta(g):''}
+  <dl class="dt">${[obj?filaDt('Meta',`<span class="num">${fmt(g.objetivo,cur)}</span>`)+filaDt('Fecha',g.fechaMeta?fechaLarga(g.fechaMeta):''):'',
+   filaDt(obj?'Aporte sugerido':'Aporte',ok?'':`<span class="num">${fmt(sugeridoMeta(g),cur)}</span> ${PORP[g.frecuencia]||'por mes'}`),
+   filaDt('Día de aporte',cuando),ok?'':filaDt('Próximo aporte',g.proximo?isoADmy(g.proximo):''),
+   filaDt('Cuenta de ahorro',esc(ca?ca.nombre+' · '+SIM[ca.moneda||'DOP']:'Cuenta eliminada')),filaDt('Sale de',co?esc(co.nombre+' · '+SIM[co.moneda||'DOP']):'')].join('')}</dl>`;
+ const ap=aportesMeta(g.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ const lista=ap.length?movsFicha(ap.length>4?'Aportes · '+ap.length:'Aportes',ap,cur,'+'):'<p class="dt-l">Aportes</p><p class="muted" style="margin:4px 0 0;font-size:14px">Todavía no hay aportes.</p>';
+ const acc=[ok?'':`<button type="button" class="btn" data-cd="aportar">${ICON.mas}Aportar</button>`,`<button type="button" class="btn ${ok?'':'sec2'}" data-cd="editar">${ICON.lapiz}Editar</button>`,borrarFicha('Eliminar meta')].filter(Boolean);
+ $('#dlg').innerHTML=fichaHTML('meta',id,'Meta de ahorro',g.nombre,cuerpo,lista,acc);
+ $('.cd [data-cd=cerrar]').focus();
+}
 /* ficha de una cuenta o tarjeta */
 function abrirCuenta(id){
  const c=cuenta(id);if(!c)return;
@@ -1194,6 +1228,8 @@ $('#dlg').addEventListener('click',async e=>{const box=$('.cd');if(!box)return;c
   $('#dlg').innerHTML='';
   if(tp==='pago'){if(k==='editar'){S.editPago=id;irA('editar-pago')}else if(k==='pagar')abrirPagar(id)}
   else if(tp==='cobro'){if(k==='editar'){S.editCobro=id;irA('editar-cobro')}else if(k==='cobro-pago'){S.editCobro=id;irA('cobro-pago')}}
+  else if(tp==='limite'){if(k==='editar'){S.editLim=id;irA('editar-limite')}else if(k==='borrar')accionPresupuesto('borrar-limite',b,id)}
+  else if(tp==='meta'){if(k==='editar'){S.editMeta=id;irA('editar-meta')}else if(k==='aportar')abrirAportar(id);else if(k==='borrar')accionPresupuesto('borrar-meta',b,id)}
   return}
  if(k==='editar'){$('#dlg').innerHTML='';S.editCuenta=id;irA('editar-cuenta')}
  else if(k==='fijar'){const c=cuenta(id);if(!c)return;
@@ -2220,7 +2256,7 @@ function vLimiteForm(l){
   <div class="campo full"><label>Frecuencia</label><div class="seg" id="f-lfrec">${Object.entries(FRECP).map(([k,t])=>`<button type="button" data-f="${k}" class="${(v.frecuencia||'mensual')===k?'on':''}">${t}</button>`).join('')}</div></div>
   <p class="nota full" id="h-lfrec"></p>
  </div><div class="msg-err" id="f-err"></div>
- <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#${ed?'limite':'presupuesto'}">Cancelar</a></div></form>`;
+ <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><button type="button" class="btn sec2" data-act="volver-ficha" data-k="limite">Cancelar</button></div></form>`;
 }
 const HFREC={mensual:'Del 1 al último día del mes.',quincenal:'Del 1 al 15 y del 16 al último día del mes.',semanal:'De lunes a domingo.'};
 function ajustarLimForm(){
@@ -2240,7 +2276,7 @@ async function guardarLimite(f){
  if(otro){err.textContent=tipo==='total'?'Ya tienes un límite total '+FRECP[frecuencia].toLowerCase()+' en '+SIM[moneda]+'.':'Ya tienes un límite '+FRECP[frecuencia].toLowerCase()+' en '+SIM[moneda]+' para esa categoría.';return}
  const data={tipo,cat,moneda,monto,frecuencia};
  try{
-  if(ed){const l=limite(S.editLim);await guardar('presupuestos',l.id,{...sinId(l),...data});toast('Cambios guardados');irA('limite')}
+  if(ed){const l=limite(S.editLim);await guardar('presupuestos',l.id,{...sinId(l),...data});toast('Cambios guardados');volverFicha('limite',l.id)}
   else{await guardar('presupuestos','p'+nuevoId(),{...data,creado:Date.now()});toast('Límite guardado');S.presTab='gastos';irA('presupuesto')}
  }catch(e){err.textContent=msgError(e)}
 }
@@ -2284,7 +2320,7 @@ function vMetaForm(g){
   <div class="campo f-semanal"><label for="f-mdow">Día de la semana</label><select id="f-mdow">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===dow?'selected':''}>${DSEM[i][0].toUpperCase()+DSEM[i].slice(1)}</option>`).join('')}</select></div>
   <p class="nota full" id="h-meta"></p>
  </div><div class="msg-err" id="f-err"></div>
- <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#${ed?'meta':'presupuesto'}">Cancelar</a></div></form>`;
+ <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><button type="button" class="btn sec2" data-act="volver-ficha" data-k="meta">Cancelar</button></div></form>`;
 }
 const leerMetaForm=()=>({tipo:$('#f-mtipo .on')?.dataset.t||'objetivo',frecuencia:$('#f-mfrec .on')?.dataset.f||'quincenal',dia:+$('#f-mdia').value,dow:+$('#f-mdow').value,cuentaAhorro:$('#f-mahorro').value});
 function proximoMetaForm(d){
@@ -2327,7 +2363,7 @@ async function guardarMeta(f){
  }
  const prox=proximoMetaForm(d);
  try{
-  if(ed){const g=meta(S.editMeta);await guardar('metas',g.id,{...sinId(g),...data,proximo:prox,ultimoAporte:prox===g.proximo?(g.ultimoAporte??null):null});toast('Cambios guardados');irA('meta')}
+  if(ed){const g=meta(S.editMeta);await guardar('metas',g.id,{...sinId(g),...data,proximo:prox,ultimoAporte:prox===g.proximo?(g.ultimoAporte??null):null});toast('Cambios guardados');volverFicha('meta',g.id)}
   else{await guardar('metas','g'+nuevoId(),{...data,proximo:prox,ultimoAporte:null,creado:Date.now()});toast('Meta guardada');S.presTab='ahorro';irA('presupuesto')}
  }catch(e){err.textContent=msgError(e)}
 }
@@ -2346,9 +2382,10 @@ function avisosPresupuesto(){
 async function accionPresupuesto(a,b,id){
  if(a==='pagar-tj'){abrirPagarTj(id);return true}
  if(a==='pres-tab'){S.presTab=b.dataset.t;render();return true}
- if(a==='ver-limite'){S.editLim=id;irA('limite');return true}
+ if(a==='ver-limite'){abrirLimite(id);return true}
+ if(a==='volver-ficha'){const k=b.dataset.k;volverFicha(k,k==='limite'?S.editLim:S.editMeta);return true}
  if(a==='editar-limite'){S.editLim=id;irA('editar-limite');return true}
- if(a==='ver-meta'){S.editMeta=id;irA('meta');return true}
+ if(a==='ver-meta'){abrirMeta(id);return true}
  if(a==='editar-meta'){S.editMeta=id;irA('editar-meta');return true}
  if(a==='aportar'){abrirAportar(id);return true}
  if(a==='meta-saltar'){await saltarAporte(id);return true}

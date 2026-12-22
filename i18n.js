@@ -397,6 +397,7 @@
     'No se pudieron desactivar': 'Couldn’t turn them off', 'Así te llegarán los avisos': 'This is how notifications will look',
     'Falta pagar': 'Left to pay', 'Pago recurrente': 'Recurring payment', 'Próximo pago': 'Next payment', 'Últimos pagos': 'Recent payments', 'Vence': 'Due',
     'Eliges al pagar': 'You choose when paying', 'Te falta cobrar': 'Still owed to you', 'Pagos recibidos': 'Payments received', 'Desde': 'Since',
+    'Ahorrado': 'Saved',
     'Fijar arriba': 'Pin to top', 'Quitar de arriba': 'Unpin', 'Quedó arriba': 'Pinned to the top', 'Ya no está arriba': 'Unpinned',
     'Ya tienes 3 cuentas fijadas. Quita una primero.': 'You already have 3 pinned accounts. Unpin one first.',
     'Ya tienes 3 tarjetas fijadas. Quita una primero.': 'You already have 3 pinned cards. Unpin one first.',
@@ -434,6 +435,8 @@
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
     // rediseño
+    [/^Eliminar límite$/, 'Delete limit'], [/^Eliminar meta$/, 'Delete goal'],
+    [/^Gastos del período · (\d+)$/, 'Spending this period · $1'], [/^Aportes · (\d+)$/, 'Contributions · $1'],
     [/^Te han pagado ((?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, 'You’ve been paid $1 of $2'],
     [/^(\d+) resultados?( en todos los meses)?$/, (_, n, t) => pl(n, '# result', '# results') + (t ? ' across all months' : '')],
     [/^No hay movimientos con «(.+)»\.$/, 'No transactions match “$1”.'],
