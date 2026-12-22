@@ -2811,6 +2811,7 @@ function ir(){
  if(v==='editar-movimiento'&&!S.movs.some(m=>m.id===S.editMov))v='historial';
  if((v==='editar-cobro'||v==='cobro-pago')&&!cobro(S.editCobro))v='cobrar';
  if(v==='editar-pago'&&!pago(S.editPago))v='pagar';
+ if(v==='limite'||v==='meta'){const k=v,id=k==='limite'?S.editLim:S.editMeta;S.presTab=k==='meta'?'ahorro':'gastos';v='presupuesto';history.replaceState(null,'','#presupuesto');if(id)setTimeout(()=>k==='limite'?abrirLimite(id):abrirMeta(id),30)}
  if((v==='limite'||v==='editar-limite')&&!limite(S.editLim))v='presupuesto';
  if((v==='meta'||v==='editar-meta')&&!meta(S.editMeta))v='presupuesto';
  if(v==='agregar-tarjeta')S.ctaTab='tarjetas';if(v==='agregar-cuenta')S.ctaTab='cuentas';
