@@ -1122,6 +1122,48 @@ function vPatrimonio(){
   ${subs.map(x=>`<p>${x}</p>`).join('')}${linea}</section>
  ${barras}${dona}</div>`;
 }
+/* fichas de un pago y de una cuenta por cobrar: primero se ve, y desde ahí se edita */
+function fichaHTML(k,id,lbl,titulo,cuerpo,movs,acciones){
+ const n=acciones.length;
+ return `<div class="modal sheet detalle cd" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" data-k="${k}" data-id="${id}"><div class="card">
+  <div class="sh-head"><div><span class="lbl">${lbl}</span><h2 style="margin-top:8px;font-weight:400;font-size:22px">${esc(titulo)}</h2></div><button type="button" class="ico" data-cd="cerrar" aria-label="Cerrar">${xIcon}</button></div>
+  ${cuerpo}
+  ${movs}
+  <div class="sh-acc ${n>1?'dos':''}" style="margin-top:22px">${acciones.join('')}</div>
+ </div></div>`;
+}
+const filaDt=(l,v)=>v?`<div class="dt-f"><dt>${l}</dt><dd>${v}</dd></div>`:'';
+function movsFicha(titulo,ms,cur,signo){
+ if(!ms.length)return '';
+ return `<p class="dt-l">${titulo}</p><div class="movs-cd">${ms.slice(0,4).map(m=>`<button type="button" class="renglon btn-r" data-cd="mov" data-id="${m.id}"><span class="t"><b>${esc(descPlano(m))}</b><span>${isoADmy(m.fecha)}${cuenta(m.cuenta)?' · '+esc(cuenta(m.cuenta).nombre):''}</span></span><span class="m num">${signo}${fmt(montoPago(m),cur)}</span></button>`).join('')}</div>`;
+}
+function abrirPago(id){
+ const p=pago(id);if(!p)return;
+ const cur=p.moneda||'DOP',rec=p.tipo==='recurrente',modo=modoPago(p),{est,urg,ok}=infoPago(p,modo),pend=pendientePago(p),tot=+p.monto||0;
+ const ct=cuenta(p.cuenta),cat=categoria(p.cat),f=vencePago(p);
+ const grandeV=rec?tot:(modo==='pagado'?tot:pend);
+ const cuerpo=`<span class="muted" style="font-size:13px">${rec?'Monto':modo==='pagado'?'Monto':pend<tot?'Falta pagar':'Monto'}</span>${grande(grandeV,cur).replace('class="big num"','class="big num" style="display:block;font-size:44px;margin-top:4px"')}
+  <p class="${urg?'urge':'muted'}" style="margin:8px 0 0;font-size:13.5px">${ok?ICO_OK:''}${est}</p>
+  <dl class="dt">${[rec?filaDt('Frecuencia',FREC[p.frecuencia]||'Mensual'):filaDt('Tipo','Pago único'),
+   !rec&&pend<tot&&pend>0?filaDt('Total',`<span class="num">${fmt(tot,cur)}</span>`):'',
+   rec&&p.proximo?filaDt('Próximo pago',fechaLarga(p.proximo)):!rec&&f?filaDt('Vence',fechaLarga(f)):'',
+   filaDt('Lo pagas con',ct?esc(ct.nombre):'Eliges al pagar'),filaDt('Categoría',cat?esc(cat.nombre):''),filaDt('Detalle',esc(p.detalle||''))].join('')}</dl>`;
+ const ms=S.movs.filter(m=>m.pago===id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ const acc=[modo==='falta'?`<button type="button" class="btn" data-cd="pagar">Pagar</button>`:'',`<button type="button" class="btn ${modo==='falta'?'sec2':'sec2'}" data-cd="editar">${ICON.lapiz}Editar</button>`].filter(Boolean);
+ $('#dlg').innerHTML=fichaHTML('pago',id,rec?'Pago recurrente':'Pago único',p.nombre,cuerpo,movsFicha('Últimos pagos',ms,cur,'−'),acc);
+ $('.cd [data-cd=cerrar]').focus();
+}
+function abrirCobro(id){
+ const c=cobro(id);if(!c)return;
+ const cur=c.moneda||'DOP',pend=pendiente(c),tot=+c.monto||0,pag=r2(tot-pend),pct=tot?Math.min(100,pag/tot*100):0;
+ const cuerpo=`<span class="muted" style="font-size:13px">${pend>0?'Te falta cobrar':'Cobrado'}</span>${grande(pend>0?pend:tot,cur).replace('class="big num"','class="big num" style="display:block;font-size:44px;margin-top:4px"')}
+  ${pend>0&&pag>0?`<div class="meter" style="width:100%;margin-top:14px" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></div><p class="muted" style="margin:8px 0 0;font-size:13px">Te han pagado ${fmtC(pag,cur)} de ${fmtC(tot,cur)}</p>`:''}
+  <dl class="dt">${[filaDt('Tipo',TIPO_COBRO[c.tipo]||'Préstamo'),filaDt('Motivo',esc((c.motivo||'').replace(/\s*\n+\s*/g,' · '))),filaDt('Desde',c.fecha?fechaLarga(c.fecha):''),pend>0&&pag>0?'':filaDt('Total',`<span class="num">${fmt(tot,cur)}</span>`)].join('')}</dl>`;
+ const ms=pagosCobro(id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ const acc=[pend>0?`<button type="button" class="btn" data-cd="cobro-pago">${ICON.mas}Registrar pago</button>`:'',`<button type="button" class="btn sec2" data-cd="editar">${ICON.lapiz}Editar</button>`].filter(Boolean);
+ $('#dlg').innerHTML=fichaHTML('cobro',id,'Cuenta por cobrar',c.quien,cuerpo,movsFicha('Pagos recibidos',ms,cur,'+'),acc);
+ $('.cd [data-cd=cerrar]').focus();
+}
 /* ficha de una cuenta o tarjeta */
 function abrirCuenta(id){
  const c=cuenta(id);if(!c)return;
@@ -1147,6 +1189,12 @@ function abrirCuenta(id){
 $('#dlg').addEventListener('click',async e=>{const box=$('.cd');if(!box)return;const b=e.target.closest('[data-cd]');const id=box.dataset.id;
  if(e.target===box||(b&&b.dataset.cd==='cerrar')){$('#dlg').innerHTML='';return}
  if(!b)return;const k=b.dataset.cd;
+ if(box.dataset.k){const tp=box.dataset.k;
+  if(k==='mov'){abrirDetalle(b.dataset.id);return}
+  $('#dlg').innerHTML='';
+  if(tp==='pago'){if(k==='editar'){S.editPago=id;irA('editar-pago')}else if(k==='pagar')abrirPagar(id)}
+  else if(tp==='cobro'){if(k==='editar'){S.editCobro=id;irA('editar-cobro')}else if(k==='cobro-pago'){S.editCobro=id;irA('cobro-pago')}}
+  return}
  if(k==='editar'){$('#dlg').innerHTML='';S.editCuenta=id;irA('editar-cuenta')}
  else if(k==='fijar'){const c=cuenta(id);if(!c)return;
   if(!c.fijada&&S.cuentas.filter(x=>x.tipo===c.tipo&&x.fijada).length>=3){toast(c.tipo==='tarjeta'?'Ya tienes 3 tarjetas fijadas. Quita una primero.':'Ya tienes 3 cuentas fijadas. Quita una primero.');return}
@@ -1533,7 +1581,7 @@ function vCategorias(){
 const TIPO_COBRO={prestamo:'Préstamo',servicio:'Trabajo o venta'};
 function itemCobro(c){
  const cur=c.moneda||'DOP',pend=pendiente(c),tot=+c.monto||0,pct=tot?Math.min(100,(tot-pend)/tot*100):0;
- return `<div class="item"><button class="item-main" data-act="editar-cobro" data-id="${c.id}" aria-label="Ver ${esc(c.quien)}"><span class="ic cb">${ICON.mano}</span><span class="t"><b>${esc(c.quien)}</b><span>${esc((c.motivo||'').replace(/\s*\n+\s*/g,' · '))||'Sin detalle'}</span><span>${c.fecha?fechaLarga(c.fecha)+' · ':''}<span class="badge ${c.tipo==='prestamo'?'b-dur':'b-azul'}">${TIPO_COBRO[c.tipo]||'Préstamo'}</span></span>${pct>0&&pend>0?`<div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}</span>
+ return `<div class="item"><button class="item-main" data-act="ver-cobro" data-id="${c.id}" aria-label="Ver ${esc(c.quien)}"><span class="ic cb">${ICON.mano}</span><span class="t"><b>${esc(c.quien)}</b><span>${esc((c.motivo||'').replace(/\s*\n+\s*/g,' · '))||'Sin detalle'}</span><span>${c.fecha?fechaLarga(c.fecha)+' · ':''}<span class="badge ${c.tipo==='prestamo'?'b-dur':'b-azul'}">${TIPO_COBRO[c.tipo]||'Préstamo'}</span></span>${pct>0&&pend>0?`<div class="meter"><i style="width:${pct.toFixed(1)}%"></i></div>`:''}</span>
  <span class="r">${pend>0?`<small>Pendiente</small><strong class="num">${fmt(pend,cur)}</strong>${pend<tot?`<small class="num">de ${fmt(tot,cur)}</small>`:''}`:`<small>Cobrado</small><strong class="num">${fmt(tot,cur)}</strong>`}</span></button>${pend>0?`<button class="reg" data-act="cobro-pago" data-id="${c.id}" aria-label="Registrar pago de ${esc(c.quien)}" title="Registrar pago">${ICON.mas}<span>Pago</span></button>`:''}</div>`;
 }
 function vCobrar(){
@@ -1691,16 +1739,22 @@ function estadoMesRec(p){
  return 'luego';
 }
 const sumaCur=ls=>{const t={};ls.forEach(([v,c])=>{t[c]=r2((t[c]||0)+v)});const k=Object.keys(t).filter(c=>t[c]>0).sort((a,b)=>(a===MONP()?-1:b===MONP()?1:0));return k.map(c=>fmtC(t[c],c)).join(' y ')};
-function filaPago(p,modo){
- const cur=p.moneda||'DOP',rec=p.tipo==='recurrente',ct=cuenta(p.cuenta),pend=pendientePago(p);
- const det=[rec?FREC[p.frecuencia]||'Mensual':'Pago único',ct?ct.nombre:''].filter(Boolean).join(' · ');
+function infoPago(p,modo){
+ const cur=p.moneda||'DOP',rec=p.tipo==='recurrente',pend=pendientePago(p);
  let est='',monto=fmtC(rec?p.monto:pend,cur),urg=false,ok=false;
  if(modo==='falta'){const f=vencePago(p);est=textoVence(f);urg=!!f&&diasA(f)<=0;if(!rec&&pend<(+p.monto||0))est='Faltan '+fmtC(pend,cur)+' de '+fmtC(p.monto,cur)+(f?' · '+textoVence(f):'')}
  else if(modo==='pagado'){ok=true;const ms=rec?movsPagoMes(p):S.movs.filter(m=>m.pago===p.id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));est=ms.length?'Pagado el '+isoADmy(ms[0].fecha).slice(0,5):'Marcado como pagado';if(ms.length)monto=fmtC(r2(ms.reduce((a,m)=>a+aplicadoPago(m,p),0)),cur);else if(!rec)monto=fmtC(p.monto,cur)}
  else if(modo==='saltado')est='Saltado · vuelve el '+isoADmy(p.proximo).slice(0,5);
  else est='Próximo '+isoADmy(p.proximo);
+ return {est,monto,urg,ok};
+}
+const modoPago=p=>p.tipo==='recurrente'?estadoMesRec(p):pendientePago(p)>0?'falta':'pagado';
+function filaPago(p,modo){
+ const rec=p.tipo==='recurrente',ct=cuenta(p.cuenta);
+ const det=[rec?FREC[p.frecuencia]||'Mensual':'Pago único',ct?ct.nombre:''].filter(Boolean).join(' · ');
+ const {est,monto,urg,ok}=infoPago(p,modo);
  const accion=modo==='falta'?`<button type="button" class="flecha" data-act="pagar" data-id="${p.id}" aria-label="Pagar ${esc(p.nombre)}">${ICO_FLECHA}</button>`:'';
- return `<div class="renglon"><button type="button" class="btn-r" style="display:flex;flex:1;min-width:0;align-items:center;gap:14px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer" data-act="editar-pago" data-id="${p.id}" aria-label="Abrir ${esc(p.nombre)}"><span class="t"><b>${esc(p.nombre)}</b><span>${esc(det)}</span></span><span class="m num">${monto}<small class="${urg?'urge':''}">${ok?ICO_OK:''}${est}</small></span></button>${accion}</div>`;
+ return `<div class="renglon"><button type="button" class="btn-r" style="display:flex;flex:1;min-width:0;align-items:center;gap:14px;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer" data-act="ver-pago" data-id="${p.id}" aria-label="Ver ${esc(p.nombre)}"><span class="t"><b>${esc(p.nombre)}</b><span>${esc(det)}</span></span><span class="m num">${monto}<small class="${urg?'urge':''}">${ok?ICO_OK:''}${est}</small></span></button>${accion}</div>`;
 }
 function grupoPago(titulo,ls,modo,total){
  if(!ls.length)return'';
@@ -2915,6 +2969,8 @@ $('#vista').addEventListener('click',async e=>{
  else if(a==='adj-ver'){verAdj(S.movs.find(x=>x.id===id))}
  else if(a==='pago-tab'){S.pagoTab=b.dataset.t;render()}
  else if(a==='editar-pago'){S.editPago=id;irA('editar-pago')}
+ else if(a==='ver-pago'){abrirPago(id)}
+ else if(a==='ver-cobro'){abrirCobro(id)}
  else if(a==='pagar'){abrirPagar(id)}
  else if(a==='borrar-pago'){const p=pago(S.editPago);if(!p)return;const n=S.movs.filter(m=>m.pago===p.id).length;if(await confirmar('¿Eliminar “'+p.nombre+'”?',n?'Sus '+n+' pagos registrados se quedan en el Historial como gastos normales.':'No tiene pagos registrados.','Eliminar')){try{await borrar('pagos',p.id);toast('Eliminado');irA('pagar')}catch(err){toast(msgError(err))}}}
  else if(a==='cobro-tab'){S.cobroTab=b.dataset.t;render()}
