@@ -399,6 +399,7 @@
     'Eliges al pagar': 'You choose when paying', 'Te falta cobrar': 'Still owed to you', 'Pagos recibidos': 'Payments received', 'Desde': 'Since',
     'Ahorrado': 'Saved',
     'Todavía no lo he pagado.': 'I haven’t paid it yet.', 'registrarlo en mis cuentas': 'record it in my accounts', 'sin tocar mis cuentas': 'without touching my accounts', 'Se resta de tu cuenta o se suma a tu tarjeta y sale en el Historial.': 'It comes out of your account or is added to your card, and shows in History.', 'Solo lo marca como pagado. No crea gasto ni cambia tus balances.': 'It only marks it as paid. No expense is created and your balances don’t change.', 'Elige la cuenta o tarjeta con que lo pagaste. Se registra como gasto y sale en el Historial.': 'Choose the account or card you paid with. It’s recorded as an expense and shows in History.', 'Quedó pendiente; no se registró el pago': 'It stayed pending; the payment wasn’t recorded', 'Registrarlo en mis cuentas': 'Record it in my accounts', 'Lo marcaste como pagado pero no se registró en tus cuentas, por eso no sale en el Historial.': 'You marked it as paid but it wasn’t recorded in your accounts, so it doesn’t show in History.',
+    'Tarjetas de débito': 'Debit cards', 'Tarjeta de débito': 'Debit card', 'Lo que pagues con ellas sale de esta cuenta.': 'Whatever you pay with them comes out of this account.', 'Agregar tarjeta de débito': 'Add debit card', 'Ej.: Débito digital': 'E.g.: Digital debit', 'Últimos 4': 'Last 4', 'Últimos 4 números': 'Last 4 digits', 'Quitar tarjeta': 'Remove card', 'Con tarjeta': 'With card', 'Débito': 'Debit', 'Los últimos números de la tarjeta son 4 dígitos.': 'The card’s last digits must be 4 numbers.',
     'Fijar arriba': 'Pin to top', 'Quitar de arriba': 'Unpin', 'Quedó arriba': 'Pinned to the top', 'Ya no está arriba': 'Unpinned',
     'Ya tienes 3 cuentas fijadas. Quita una primero.': 'You already have 3 pinned accounts. Unpin one first.',
     'Ya tienes 3 tarjetas fijadas. Quita una primero.': 'You already have 3 pinned cards. Unpin one first.',
@@ -436,6 +437,7 @@
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
     // rediseño
+    [/^Débito •(\d{4})$/, 'Debit •$1'], [/^(\d+) tarjetas de débito$/, '$1 debit cards'], [/^Tarjeta de débito •(\d{4})$/, 'Debit card •$1'],
     [/^Dime si el del (\d\d\/\d\d\/\d\d) está pendiente o ya lo pagaste\.$/, 'Tell me if the one on $1 is pending or already paid.'],
     [/^Registrado en (.+) y en el Historial$/, 'Recorded in $1 and in History'],
     [/^Eliminar límite$/, 'Delete limit'], [/^Eliminar meta$/, 'Delete goal'],
