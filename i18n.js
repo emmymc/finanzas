@@ -398,6 +398,7 @@
     'Falta pagar': 'Left to pay', 'Pago recurrente': 'Recurring payment', 'Próximo pago': 'Next payment', 'Últimos pagos': 'Recent payments', 'Vence': 'Due',
     'Eliges al pagar': 'You choose when paying', 'Te falta cobrar': 'Still owed to you', 'Pagos recibidos': 'Payments received', 'Desde': 'Since',
     'Ahorrado': 'Saved',
+    'Todavía no lo he pagado.': 'I haven’t paid it yet.', 'registrarlo en mis cuentas': 'record it in my accounts', 'sin tocar mis cuentas': 'without touching my accounts', 'Se resta de tu cuenta o se suma a tu tarjeta y sale en el Historial.': 'It comes out of your account or is added to your card, and shows in History.', 'Solo lo marca como pagado. No crea gasto ni cambia tus balances.': 'It only marks it as paid. No expense is created and your balances don’t change.', 'Elige la cuenta o tarjeta con que lo pagaste. Se registra como gasto y sale en el Historial.': 'Choose the account or card you paid with. It’s recorded as an expense and shows in History.', 'Quedó pendiente; no se registró el pago': 'It stayed pending; the payment wasn’t recorded', 'Registrarlo en mis cuentas': 'Record it in my accounts', 'Lo marcaste como pagado pero no se registró en tus cuentas, por eso no sale en el Historial.': 'You marked it as paid but it wasn’t recorded in your accounts, so it doesn’t show in History.',
     'Fijar arriba': 'Pin to top', 'Quitar de arriba': 'Unpin', 'Quedó arriba': 'Pinned to the top', 'Ya no está arriba': 'Unpinned',
     'Ya tienes 3 cuentas fijadas. Quita una primero.': 'You already have 3 pinned accounts. Unpin one first.',
     'Ya tienes 3 tarjetas fijadas. Quita una primero.': 'You already have 3 pinned cards. Unpin one first.',
@@ -435,6 +436,8 @@
   /* ---------- frases con datos variables (fechas, montos, nombres) ---------- */
   const P = [
     // rediseño
+    [/^Dime si el del (\d\d\/\d\d\/\d\d) está pendiente o ya lo pagaste\.$/, 'Tell me if the one on $1 is pending or already paid.'],
+    [/^Registrado en (.+) y en el Historial$/, 'Recorded in $1 and in History'],
     [/^Eliminar límite$/, 'Delete limit'], [/^Eliminar meta$/, 'Delete goal'],
     [/^Gastos del período · (\d+)$/, 'Spending this period · $1'], [/^Aportes · (\d+)$/, 'Contributions · $1'],
     [/^Te han pagado ((?:RD|US)\$[\d,.]+) de ((?:RD|US)\$[\d,.]+)$/, 'You’ve been paid $1 of $2'],

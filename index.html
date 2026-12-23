@@ -171,6 +171,13 @@ input.err,select.err,textarea.err{border-color:var(--ox)}
 .acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
 .acciones .sp{flex:1}
 .seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;gap:4px}
+.opc{display:grid;gap:8px}
+.opc button{display:grid;gap:3px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 16px 13px 44px;cursor:pointer;font:inherit;color:var(--ink);position:relative}
+.opc button::before{content:'';position:absolute;left:16px;top:15px;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--muted)}
+.opc button.on{border-color:var(--ink)}
+.opc button.on::before{border:5px solid var(--ink)}
+.opc b{font-weight:500;font-size:15px}.opc span{font-size:13px;color:var(--muted)}
+.nota-sg{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:light-dark(rgba(246,190,126,.25),rgba(246,190,126,.12));font-size:13.5px}
 .seg button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font-weight:600;cursor:pointer;color:var(--muted);min-height:44px}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
 .seg button.on[data-t=gasto]{background:var(--ink);color:var(--bg)}
@@ -255,6 +262,7 @@ input.err,select.err,textarea.err{border-color:var(--ox)}
 .sh-acc .btn{width:100%}
 .sh-acc.dos{grid-template-columns:1fr 1fr}
 .sh-acc.dos .ancho{grid-column:1/-1}
+.cd p>svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 .sh-acc .del-l{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:6px;color:var(--ox-ink);font-size:14px;margin-top:4px;width:auto}
 .sh-acc .del-l svg{width:16px;height:16px}
 .sh-acc .pin{width:17px;height:17px}
@@ -1126,7 +1134,7 @@ function vPatrimonio(){
 }
 /* fichas de un pago y de una cuenta por cobrar: primero se ve, y desde ahí se edita */
 function fichaHTML(k,id,lbl,titulo,cuerpo,movs,acciones){
- const n=acciones.filter(a=>!a.includes('del-l')).length;
+ const n=acciones.filter(a=>!a.includes('del-l')&&!a.includes('btn ancho')).length;
  return `<div class="modal sheet detalle cd" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" data-k="${k}" data-id="${id}"><div class="card">
   <div class="sh-head"><div><span class="lbl">${lbl}</span><h2 style="margin-top:8px;font-weight:400;font-size:22px">${esc(titulo)}</h2></div><button type="button" class="ico" data-cd="cerrar" aria-label="Cerrar">${xIcon}</button></div>
   ${cuerpo}
@@ -1139,19 +1147,24 @@ function movsFicha(titulo,ms,cur,signo){
  if(!ms.length)return '';
  return `<p class="dt-l">${titulo}</p><div class="movs-cd">${ms.slice(0,4).map(m=>`<button type="button" class="renglon btn-r" data-cd="mov" data-id="${m.id}"><span class="t"><b>${esc(descPlano(m))}</b><span>${isoADmy(m.fecha)}${cuenta(m.cuenta)?' · '+esc(cuenta(m.cuenta).nombre):''}</span></span><span class="m num">${signo}${fmt(montoPago(m),cur)}</span></button>`).join('')}</div>`;
 }
+/* recurrente marcado como pagado sin crear el gasto (y sin ningún gasto de ese período) */
+const sinGasto0=(p,rec)=>{if(!rec||!p.ultimoPago||p.ultimoPago.estado!=='pagado'||p.ultimoPago.mov)return false;const desde=p.ultimoPago.periodo||anteriorOcurrencia(p);return !S.movs.some(m=>m.pago===p.id&&(m.fecha||'')>=desde)};
+/* fecha del pago anterior al próximo (la del período que se marcó) */
+function anteriorOcurrencia(p){const dd=datosDia(p);let f=ocurrencia(p.frecuencia||'mensual',dd.dia,dd.mes,dd.dow);let n=0;while(f>=p.proximo&&n++<60){const d=isoFecha(f);if(p.frecuencia==='semanal')d.setDate(d.getDate()-7);else if(p.frecuencia==='anual')d.setFullYear(d.getFullYear()-1);else d.setMonth(d.getMonth()-1,Math.min(p.dia||1,new Date(d.getFullYear(),d.getMonth(),0).getDate()));f=iso(d)}return f<=hoy()?f:hoy()}
 function abrirPago(id){
  const p=pago(id);if(!p)return;
  const cur=p.moneda||'DOP',rec=p.tipo==='recurrente',modo=modoPago(p),{est,urg,ok}=infoPago(p,modo),pend=pendientePago(p),tot=+p.monto||0;
  const ct=cuenta(p.cuenta),cat=categoria(p.cat),f=vencePago(p);
  const grandeV=rec?tot:(modo==='pagado'?tot:pend);
- const cuerpo=`<span class="muted" style="font-size:13px">${rec?'Monto':modo==='pagado'?'Monto':pend<tot?'Falta pagar':'Monto'}</span>${grande(grandeV,cur).replace('class="big num"','class="big num" style="display:block;font-size:44px;margin-top:4px"')}
+ const cuerpo=`${sinGasto0(p,rec)?'<p class="nota-sg">Lo marcaste como pagado pero no se registró en tus cuentas, por eso no sale en el Historial.</p>':''}<span class="muted" style="font-size:13px">${rec?'Monto':modo==='pagado'?'Monto':pend<tot?'Falta pagar':'Monto'}</span>${grande(grandeV,cur).replace('class="big num"','class="big num" style="display:block;font-size:44px;margin-top:4px"')}
   <p class="${urg?'urge':'muted'}" style="margin:8px 0 0;font-size:13.5px">${ok?ICO_OK:''}${est}</p>
   <dl class="dt">${[rec?filaDt('Frecuencia',FREC[p.frecuencia]||'Mensual'):filaDt('Tipo','Pago único'),
    !rec&&pend<tot&&pend>0?filaDt('Total',`<span class="num">${fmt(tot,cur)}</span>`):'',
    rec&&p.proximo?filaDt('Próximo pago',fechaLarga(p.proximo)):!rec&&f?filaDt('Vence',fechaLarga(f)):'',
    filaDt('Lo pagas con',ct?esc(ct.nombre):'Eliges al pagar'),filaDt('Categoría',cat?esc(cat.nombre):''),filaDt('Detalle',esc(p.detalle||''))].join('')}</dl>`;
  const ms=S.movs.filter(m=>m.pago===id).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
- const acc=[modo==='falta'?`<button type="button" class="btn" data-cd="pagar">Pagar</button>`:'',`<button type="button" class="btn ${modo==='falta'?'sec2':'sec2'}" data-cd="editar">${ICON.lapiz}Editar</button>`].filter(Boolean);
+ const sinGasto=sinGasto0(p,rec);
+ const acc=[modo==='falta'?`<button type="button" class="btn" data-cd="pagar">Pagar</button>`:'',sinGasto?`<button type="button" class="btn ancho" data-cd="registrar-pago">Registrarlo en mis cuentas</button>`:'',`<button type="button" class="btn ${modo==='falta'?'sec2':'sec2'}" data-cd="editar">${ICON.lapiz}Editar</button>`].filter(Boolean);
  $('#dlg').innerHTML=fichaHTML('pago',id,rec?'Pago recurrente':'Pago único',p.nombre,cuerpo,movsFicha('Últimos pagos',ms,cur,'−'),acc);
  $('.cd [data-cd=cerrar]').focus();
 }
@@ -1226,7 +1239,7 @@ $('#dlg').addEventListener('click',async e=>{const box=$('.cd');if(!box)return;c
  if(box.dataset.k){const tp=box.dataset.k;
   if(k==='mov'){abrirDetalle(b.dataset.id);return}
   $('#dlg').innerHTML='';
-  if(tp==='pago'){if(k==='editar'){S.editPago=id;irA('editar-pago')}else if(k==='pagar')abrirPagar(id)}
+  if(tp==='pago'){if(k==='editar'){S.editPago=id;irA('editar-pago')}else if(k==='pagar')abrirPagar(id);else if(k==='registrar-pago'){const p=pago(id);abrirPagar(id,{solo:true,fecha:p?.ultimoPago?.periodo||p?.proximo&&anteriorOcurrencia(p)||hoy()})}}
   else if(tp==='cobro'){if(k==='editar'){S.editCobro=id;irA('editar-cobro')}else if(k==='cobro-pago'){S.editCobro=id;irA('cobro-pago')}}
   else if(tp==='limite'){if(k==='editar'){S.editLim=id;irA('editar-limite')}else if(k==='borrar')accionPresupuesto('borrar-limite',b,id)}
   else if(tp==='meta'){if(k==='editar'){S.editMeta=id;irA('editar-meta')}else if(k==='aportar')abrirAportar(id);else if(k==='borrar')accionPresupuesto('borrar-meta',b,id)}
@@ -1843,7 +1856,7 @@ function vPagoForm(p){
   <div class="campo solo-rec f-mensual f-anual"><label for="f-pdia">Día de cobro</label><select id="f-pdia">${opt(0,1,31,dd.dia)}</select></div>
   <div class="campo solo-rec f-anual"><label for="f-pmes">Mes</label><select id="f-pmes">${opt(0,1,12,dd.mes,i=>MESC[i-1])}</select></div>
   <div class="campo solo-rec f-semanal"><label for="f-pdow">Día de la semana</label><select id="f-pdow">${[1,2,3,4,5,6,0].map(i=>`<option value="${i}" ${i===dd.dow?'selected':''}>${DSEM[i][0].toUpperCase()+DSEM[i].slice(1)}</option>`).join('')}</select></div>
-  <div class="campo full solo-rec" id="c-ppag"><label id="l-ppag"></label><div class="seg" id="f-ppag"><button type="button" data-v="no" class="${ed&&!yaPag?'on':''}">No, está pendiente</button><button type="button" data-v="si" class="${ed&&yaPag?'on':''}">Sí, ya lo pagué</button></div></div>
+  <div class="campo full solo-rec" id="c-ppag"><label id="l-ppag"></label><div class="opc" id="f-ppag" role="radiogroup"><button type="button" role="radio" data-v="no" class="${ed&&!yaPag?'on':''}"><b>Pendiente</b><span>Todavía no lo he pagado.</span></button><button type="button" role="radio" data-v="reg"><b>Pagado · registrarlo en mis cuentas</b><span>Se resta de tu cuenta o se suma a tu tarjeta y sale en el Historial.</span></button><button type="button" role="radio" data-v="si" class="${ed&&yaPag?'on':''}"><b>Pagado · sin tocar mis cuentas</b><span>Solo lo marca como pagado. No crea gasto ni cambia tus balances.</span></button></div></div>
   <p class="hint full solo-rec" id="h-pprox" style="margin:-4px 0 0"></p>
   <div class="campo solo-uni"><label for="f-pvence">Fecha límite (opcional)</label>${campoFecha('f-pvence',v.vence||'')}</div>
   <div class="campo"><label for="f-pcta">Lo pagas con</label><select id="f-pcta"><option value="">Elegir al pagar</option>${S.cuentas.slice().sort(porCuenta).map(c=>`<option value="${c.id}" ${c.id===v.cuenta?'selected':''}>${esc(c.nombre)} · ${SIM[c.moneda||'DOP']}</option>`).join('')}</select></div>
@@ -1870,6 +1883,7 @@ function ajustarPagoForm(){
  f.querySelectorAll('.solo-uni').forEach(e=>e.hidden=rec);
  if(rec){const o=ocurForm(),pq=preguntaPago(),el=$('#f-ppag .on');$('#c-ppag').hidden=!pq;
   $('#l-ppag').textContent='El de '+PERIODO[fr]+(diasA(o)===0?' toca hoy ('+isoADmy(o)+')':' tocaba el '+isoADmy(o))+'. ¿Ya lo pagaste?';
+  document.querySelectorAll('#f-ppag button').forEach(b=>b.setAttribute('aria-checked',String(b.classList.contains('on'))));
   const pr=proximoForm(),d=diasA(pr);$('#h-pprox').textContent=pq&&!el?'':'Próximo pago: '+isoADmy(pr)+(d<0?' (atrasado)':d===0?' (hoy)':'')}
 }
 async function guardarPago(f){
@@ -1880,20 +1894,24 @@ async function guardarPago(f){
  if(!nombre)return malo('#f-pnombre','Escribe qué pagas.');
  if(isNaN(monto)||monto<=0)return malo('#f-pmon','Escribe un monto mayor que cero.');
  const data={tipo,nombre,detalle,monto,moneda,cuenta:cta,cat};
+ let registrar=null;
  if(tipo==='recurrente'){
-  if(preguntaPago()&&!$('#f-ppag .on')){err.textContent='Dime si ya pagaste el del '+isoADmy(ocurForm())+'.';$('#f-ppag').scrollIntoView({block:'center'});return}
+  if(preguntaPago()&&$('#f-ppag .on')?.dataset.v==='reg'){if(!S.cuentas.length)return malo('#f-pcta','Primero agrega una cuenta en Mis cuentas.');registrar=ocurForm()}
+  if(preguntaPago()&&!$('#f-ppag .on')){err.textContent='Dime si el del '+isoADmy(ocurForm())+' está pendiente o ya lo pagaste.';$('#f-ppag').scrollIntoView({block:'center'});return}
   const fr=frecForm(),viejo=ed?pago(S.editPago):null,prox=proximoForm();
   Object.assign(data,{frecuencia:fr,dia:+$('#f-pdia').value,mes:+$('#f-pmes').value,dow:+$('#f-pdow').value,proximo:prox});
-  if(viejo&&viejo.proximo!==prox)data.ultimoPago=preguntaPago()&&$('#f-ppag .on')?.dataset.v==='si'?{mov:null,periodo:null,estado:'pagado'}:null;
-  if(!viejo&&preguntaPago()&&$('#f-ppag .on')?.dataset.v==='si')data.ultimoPago={mov:null,periodo:null,estado:'pagado'};
+  if(viejo&&viejo.proximo!==prox)data.ultimoPago=preguntaPago()&&$('#f-ppag .on')?.dataset.v==='si'?{mov:null,periodo:ocurForm(),estado:'pagado'}:null;
+  if(!viejo&&preguntaPago()&&$('#f-ppag .on')?.dataset.v==='si')data.ultimoPago={mov:null,periodo:ocurForm(),estado:'pagado'};
  }else{
   const t=$('#f-pvence').value.trim(),ve=leerFecha('#f-pvence');
   if(t&&!ve)return malo('#f-pvence','Escribe la fecha como DD/MM/AA, o déjala vacía.');
   data.vence=ve;
  }
  try{
-  if(ed){const p=pago(S.editPago);await guardar('pagos',p.id,{...Object.fromEntries(Object.entries(p).filter(([k])=>k!=='id')),...data});toast('Cambios guardados');irA('pagar')}
-  else{await guardar('pagos','g'+nuevoId(),{...data,creado:Date.now()});toast('Pago guardado');S.pagoTab=tipo==='recurrente'?'rec':'uni';irA('pagar')}
+  let pid;
+  if(ed){const p=pago(S.editPago);pid=p.id;await guardar('pagos',p.id,{...Object.fromEntries(Object.entries(p).filter(([k])=>k!=='id')),...data});if(!registrar)toast('Cambios guardados');irA('pagar')}
+  else{pid='g'+nuevoId();await guardar('pagos',pid,{...data,creado:Date.now()});if(!registrar)toast('Pago guardado');S.pagoTab=tipo==='recurrente'?'rec':'uni';irA('pagar')}
+  if(registrar)abrirPagarCuandoEste(pid,{fecha:registrar});
  }catch(e){err.textContent=msgError(e)}
 }
 const guardarPagoDoc=(p,extra)=>guardar('pagos',p.id,{...Object.fromEntries(Object.entries(p).filter(([k])=>k!=='id')),...extra});
@@ -1905,9 +1923,11 @@ async function trasPago(mov,movId){
 }
 
 /* ---------- ventanita para pagar ---------- */
-let sheetPago=null;
-function abrirPagar(id){
- const p=pago(id);if(!p)return;sheetPago=id;
+let sheetPago=null,sheetOpt={};
+/* espera a que el pago recién guardado esté en la lista y abre la ventana de pagar */
+function abrirPagarCuandoEste(id,opt){let n=0;const t=()=>{if(pago(id)&&S.vista==='pagar')abrirPagar(id,opt);else if(n++<40)setTimeout(t,50)};setTimeout(t,60)}
+function abrirPagar(id,opt){
+ const p=pago(id);if(!p)return;sheetPago=id;sheetOpt=opt||{};
  const rec=p.tipo==='recurrente',sel=cuenta(p.cuenta)?p.cuenta:cuenta(S.ultCuenta)?S.ultCuenta:(S.cuentas[0]?.id||'');
  const venc=vencePago(p);
  $('#dlg').innerHTML=`<div class="modal sheet" role="dialog" aria-modal="true" aria-label="Pagar ${esc(p.nombre)}"><form class="card" id="f-sheet" novalidate>
@@ -1915,10 +1935,10 @@ function abrirPagar(id){
   ${S.cuentas.length?`<div class="campos">
    <div class="campo full"><label for="s-cta">Lo pagaste con</label><select id="s-cta">${S.cuentas.slice().sort(porCuenta).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nombre)} · ${SIM[c.moneda||'DOP']}</option>`).join('')}</select></div>
    <div class="campo full" id="s-montos"></div>
-   <div class="campo full"><label for="s-fecha">Fecha</label>${campoFecha('s-fecha',hoy())}</div>
+   <div class="campo full"><label for="s-fecha">Fecha</label>${campoFecha('s-fecha',sheetOpt.fecha||hoy())}</div>
   </div><div class="msg-err" id="s-err"></div>
-  <div class="sh-acc"><button class="btn" type="submit" id="s-ok">Registrar pago</button><button type="button" class="btn sec2" data-s="ya">Ya estaba pagado</button>${rec?'<button type="button" class="btn sec2" data-s="saltar">Saltar esta vez</button>':''}</div>
-  <p class="sh-nota">“Ya estaba pagado” no crea gasto ni cambia tus balances.</p>`:'<p>Primero agrega una cuenta en Mis cuentas.</p>'}
+  <div class="sh-acc"><button class="btn" type="submit" id="s-ok">Registrar pago</button>${sheetOpt.fecha||sheetOpt.solo?'':`<button type="button" class="btn sec2" data-s="ya">Ya estaba pagado</button>${rec?'<button type="button" class="btn sec2" data-s="saltar">Saltar esta vez</button>':''}`}</div>
+  ${sheetOpt.fecha||sheetOpt.solo?'<p class="sh-nota">Elige la cuenta o tarjeta con que lo pagaste. Se registra como gasto y sale en el Historial.</p>':'<p class="sh-nota">“Ya estaba pagado” no crea gasto ni cambia tus balances.</p>'}`:'<p>Primero agrega una cuenta en Mis cuentas.</p>'}
  </form></div>`;
  montosSheet();
  setTimeout(()=>$('#s-monto')?.focus(),50);
@@ -1934,7 +1954,7 @@ function montosSheet(){
   box.innerHTML=`<label for="s-monto">Monto${cur!==cc?' en '+(cc==='USD'?'dólares':'pesos'):''}</label><div class="monto sm"><span>${SIM[cc]}</span><input id="s-monto" inputmode="decimal" value="${cur===cc?pend.toFixed(2):''}" placeholder="0.00"></div>`;
  }
 }
-const cerrarSheet=()=>{$('#dlg').innerHTML='';sheetPago=null};
+const cerrarSheet=()=>{const p=sheetOpt.fecha&&sheetPago&&pago(sheetPago);$('#dlg').innerHTML='';sheetPago=null;sheetOpt={};if(p)toast('Quedó pendiente; no se registró el pago')};
 async function accionSheet(tipo){
  const p=pago(sheetPago);if(!p)return cerrarSheet();
  const err=$('#s-err');err.textContent='';
@@ -1949,7 +1969,8 @@ async function accionSheet(tipo){
    if(p.tipo!=='recurrente'&&(mov.monedaOrig?mov.montoOrig:mov.monto)>pendientePago(p)+0.001&&(p.moneda||'DOP')===(mov.monedaOrig||c.moneda||'DOP'))return err.textContent='Es más de lo pendiente ('+fmt(pendientePago(p),p.moneda)+').';
    $('#s-ok').disabled=true;
    const id='m'+nuevoId();await guardar('movs',id,mov);await aplicarMov(null,mov);S.ultCuenta=c.id;
-   const prox=await trasPago(mov,id);cerrarSheet();
+   if(sheetOpt.solo){await guardarPagoDoc(p,{ultimoPago:{...(p.ultimoPago||{}),mov:id,estado:'pagado'}});sheetOpt={};cerrarSheet();toast('Registrado en '+c.nombre+' y en el Historial');return}
+   const prox=await trasPago(mov,id);sheetOpt={};cerrarSheet();
    const pp=pago(p.id);toast(prox?'Pagado · próximo: '+isoADmy(prox):pp&&pendientePago(pp)>0?'Abono registrado · faltan '+fmt(pendientePago(pp),pp.moneda):'¡Pagado completo!');
   }else if(p.tipo==='recurrente'){
    const prox=siguiente(p.proximo,p.frecuencia,p.dia);
