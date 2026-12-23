@@ -262,6 +262,20 @@ input.err,select.err,textarea.err{border-color:var(--ox)}
 .sh-acc .btn{width:100%}
 .sh-acc.dos{grid-template-columns:1fr 1fr}
 .sh-acc.dos .ancho{grid-column:1/-1}
+@media(max-width:600px){.mes-h>div{min-width:0;max-width:100%}.mes-h .num{white-space:normal}.mes-h .desc-btns{flex-wrap:wrap;max-width:100%}}
+/* editar dentro de una hoja, encima de la pantalla donde estabas */
+body:has(.hoja-ed){overflow:hidden}
+.hoja-ed .card.hoja{max-width:620px;width:100%;max-height:calc(100dvh - 40px);overflow:auto;position:relative;padding:26px 28px}
+.hoja-ed .hoja-x{position:absolute;top:18px;right:18px;z-index:2}
+.hoja-ed .head{margin:0 44px 16px 0;padding:0}
+.hoja-ed .head h1{font-size:26px;line-height:1.15}
+.hoja-ed .head p{font-size:14px}
+.hoja .card{background:none!important;box-shadow:none!important;border:0!important;padding:0 3px!important;max-width:none;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important}
+.hoja .card::before,.hoja .card::after{display:none!important}
+.hoja .card~.card{margin-top:22px!important;padding-top:18px!important;border-top:1px solid var(--line)!important}
+.hoja .acciones{position:sticky;bottom:-26px;background:var(--card);padding:14px 0 4px;margin-top:18px;z-index:1}
+@media(max-width:600px){.hoja-ed .card.hoja{max-height:calc(100dvh - 24px);padding:22px 18px calc(18px + env(safe-area-inset-bottom))}.hoja-ed .hoja-x{top:14px;right:12px}.hoja-ed .head h1{font-size:23px}.hoja .acciones{bottom:calc(-18px - env(safe-area-inset-bottom))}}
+
 .cd p>svg{width:15px;height:15px;vertical-align:-2px;margin-right:5px}
 .sh-acc .del-l{grid-column:1/-1;justify-self:center;display:inline-flex;align-items:center;gap:6px;color:var(--ox-ink);font-size:14px;margin-top:4px;width:auto}
 .sh-acc .del-l svg{width:16px;height:16px}
@@ -1134,6 +1148,7 @@ function vPatrimonio(){
 }
 /* fichas de un pago y de una cuenta por cobrar: primero se ve, y desde ahí se edita */
 function fichaHTML(k,id,lbl,titulo,cuerpo,movs,acciones){
+ marcarFicha(k,id);
  const n=acciones.filter(a=>!a.includes('del-l')&&!a.includes('btn ancho')).length;
  return `<div class="modal sheet detalle cd" role="dialog" aria-modal="true" aria-label="${esc(titulo)}" data-k="${k}" data-id="${id}"><div class="card">
   <div class="sh-head"><div><span class="lbl">${lbl}</span><h2 style="margin-top:8px;font-weight:400;font-size:22px">${esc(titulo)}</h2></div><button type="button" class="ico" data-cd="cerrar" aria-label="Cerrar">${xIcon}</button></div>
@@ -1180,7 +1195,7 @@ function abrirCobro(id){
  $('.cd [data-cd=cerrar]').focus();
 }
 /* fichas de un límite y de una meta (como las de Cuentas) */
-function volverFicha(k,id){const ed=S.vista==='editar-'+k;S.presTab=k==='meta'?'ahorro':'gastos';if(ed&&id)addEventListener('hashchange',()=>setTimeout(()=>k==='limite'?abrirLimite(id):abrirMeta(id),30),{once:true});irA('presupuesto')}
+function volverFicha(k){S.presTab=k==='meta'?'ahorro':'gastos';irA('presupuesto')}
 const borrarFicha=t=>`<button type="button" class="tlink del-l" data-cd="borrar">${ICON.basura}${t}</button>`;
 function abrirLimite(id){
  const l=limite(id);if(!l)return;
@@ -1213,7 +1228,7 @@ function abrirMeta(id){
 }
 /* ficha de una cuenta o tarjeta */
 function abrirCuenta(id){
- const c=cuenta(id);if(!c)return;
+ const c=cuenta(id);if(!c)return;marcarFicha('cuenta',id);
  S.ctaTab=c.tipo==='tarjeta'?'tarjetas':'cuentas';
  const cur=c.moneda||'DOP',bal=+c.balance||0,tj=c.tipo==='tarjeta',lim=+c.limite||0,uso=lim?Math.min(100,Math.max(0,bal/lim*100)):0;
  const fila=(l,v)=>v?`<div class="dt-f"><dt>${l}</dt><dd>${v}</dd></div>`:'';
@@ -1698,7 +1713,7 @@ async function guardarCobro(f){
    const c=cobro(S.editCobro);
    if(monto<cobrado(c.id))return malo('#f-cmonto','Ya te pagaron '+fmt(cobrado(c.id),c.moneda)+'; el monto no puede ser menor.');
    await guardar('cobros',c.id,{...Object.fromEntries(Object.entries(c).filter(([k])=>k!=='id')),tipo,quien,motivo,monto,moneda,fecha});
-   toast('Cambios guardados');render();
+   toast('Cambios guardados');irA('cobrar');
   }else{
    const id='p'+nuevoId();
    await guardar('cobros',id,{tipo,quien,motivo,monto,moneda,fecha,creado:Date.now()});
@@ -1864,7 +1879,7 @@ function vPagoForm(p){
    <div class="campo"><label for="f-pcat">Categoría</label><select id="f-pcat">${opcionesCats('gasto',v.cat)}</select></div>
    <div class="campo full"><label for="f-pdet">Detalle</label><textarea id="f-pdet" rows="2">${esc(v.detalle)}</textarea></div></div></details>
  </div><div class="msg-err" id="f-err"></div>
- <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#pagar">${ed?'Volver':'Cancelar'}</a>${ed?`<span class="sp"></span><button type="button" class="btn del" data-act="borrar-pago">${ICON.basura}Eliminar</button>`:''}</div></form>
+ <div class="acciones"><button class="btn" type="submit">${ed?'Guardar cambios':'Guardar'}</button><a class="btn sec2" href="#pagar">Cancelar</a>${ed?`<span class="sp"></span><button type="button" class="btn del" data-act="borrar-pago">${ICON.basura}Eliminar</button>`:''}</div></form>
  ${ed?`<section class="card form" style="margin-top:16px"><h2 style="margin-bottom:6px">Pagos registrados</h2><div class="lst" id="pago-movs">${movsPagoHTML(p)}</div></section>`:''}`;
 }
 const tipoPagoForm=()=>$('#f-ptipo .on')?.dataset.t||(pago(S.editPago)&&S.vista==='editar-pago'?pago(S.editPago).tipo:'recurrente');
@@ -2490,7 +2505,7 @@ $('#dlg').addEventListener('click',e=>{const v=$('.visor');if(!v)return;if(e.tar
 /* ---------- detalle de un movimiento ---------- */
 function irEditarMov(id){const m=S.movs.find(x=>x.id===id);if(!m)return;if(m.cobro&&cobro(m.cobro)){S.editCobro=m.cobro;irA('editar-cobro')}else{S.editMov=id;irA('editar-movimiento')}}
 function abrirDetalle(id){
- const m=S.movs.find(x=>x.id===id);if(!m)return;
+ const m=S.movs.find(x=>x.id===id);if(!m)return;marcarFicha('mov',id);
  const tp=m.tipo,tr=tp==='transferencia',cur=monedaMov(m),c=cuenta(m.cuenta),cd=cuenta(m.cuentaDestino),ca=categoria(m.cat);
  const[y,mm,dd]=(m.fecha||'').split('-');const dt=m.fecha?isoFecha(m.fecha):null;
  const fila=(l,v)=>v?`<div class="dt-f"><dt>${l}</dt><dd>${v}</dd></div>`:'';
@@ -2509,12 +2524,12 @@ function abrirDetalle(id){
  ].join('');
  const a=m.adj;
  $('#dlg').innerHTML=`<div class="modal sheet detalle" role="dialog" aria-modal="true" aria-label="Detalle del movimiento"><div class="card">
-  <div class="sh-head"><span class="badge ${tp==='gasto'?'b-gris':tp==='ingreso'?'b-azul':'b-dur'}">${TIPOL[tp]}</span><button type="button" class="ico" data-d="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh-head"><span class="lbl">${TIPOL[tp]}</span><button type="button" class="ico" data-d="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="dt-monto num ${tp==='ingreso'?'in':''}">${signo}${fmt(m.monto,cur)}</div>
   <div class="dt-desc">${esc(m.desc||'').replace(/\n/g,'<br>')}</div>
   <dl class="dt">${filas}</dl>
   ${a?`<div class="dt-adj"><p class="dt-l">Factura</p><button type="button" class="adj adj-btnver" data-d="ver">${esPdf(a)?'<span class="adj-pdf">PDF</span>':`<img ${archAttr(a.id)} alt="">`}<span class="t"><b>${esc(a.nombre||'Factura')}</b><span>Toca para verla</span></span></button></div>`:''}
-  <div class="sh-acc dos"><button type="button" class="btn" data-d="editar">${ICON.lapiz}${cb?'Abrir cuenta por cobrar':'Editar'}</button><button type="button" class="btn sec2" data-d="cerrar">Cerrar</button></div>
+  <div class="sh-acc" style="margin-top:22px"><button type="button" class="btn" data-d="editar">${ICON.lapiz}${cb?'Abrir cuenta por cobrar':'Editar'}</button></div>
  </div></div>`;
  const box=$('.detalle');box.dataset.id=id;box.querySelector('[data-d=editar]').focus();
 }
@@ -2776,9 +2791,10 @@ function accionAuth(a,b){
 }
 
 /* ---------- navegación ---------- */
-function vistaHTML(){
- if(esAuth(S.vista))return vAuth(S.vista);
- switch(S.vista){
+function vistaHTML(vv){
+ const v=vv||S.vista;
+ if(esAuth(v))return vAuth(v);
+ switch(v){
   case 'inicio':return vInicio();
   case 'cuentas':return vCuentas();
   case 'agregar-cuenta':return vCuentaForm('banco');
@@ -2807,14 +2823,16 @@ function vistaHTML(){
 }
 function render(){
  document.body.classList.toggle('modo-auth',esAuth(S.vista));pinTec='';
- $('#vista').innerHTML=vistaHTML();
+ const fondo=HOJAS[S.vista]&&S.fondo&&!HOJAS[S.fondo]?S.fondo:null;
+ $('#vista').innerHTML=fondo?vistaHTML(fondo)+hojaHTML(vistaHTML()):vistaHTML();
  if(S.vista==='config'){aplicarModo();pintarPush()}
  if(S.vista==='movimiento'||S.vista==='editar-movimiento'){ADJ.archivo=null;ADJ.quitar=false;pintarAdj()}
  ajustarForm();ajustarCobroForm();ajustarPagoForm();ajustarLimForm();ajustarMetaForm();
  if(S.vista==='movimiento'&&S.movPrefill&&S.movPrefill.usd){sugerirRD();textoTasa()}
  const fd=$('#f-desc');if(fd&&fd.value)crecer(fd);const fm=$('#f-motivo');if(fm&&fm.value)crecer(fm);
- const nv={'agregar-cuenta':'cuentas','agregar-tarjeta':'cuentas','editar-cuenta':'cuentas','editar-movimiento':'historial','nuevo-cobro':'cobrar','editar-cobro':'cobrar','cobro-pago':'cobrar','nuevo-pago':'pagar','editar-pago':'pagar','nuevo-limite':'presupuesto','editar-limite':'presupuesto',limite:'presupuesto','nueva-meta':'presupuesto','editar-meta':'presupuesto',meta:'presupuesto'}[S.vista]||S.vista;
- document.querySelectorAll('#top [data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
+ const nvMapa={'agregar-cuenta':'cuentas','agregar-tarjeta':'cuentas','editar-cuenta':'cuentas','editar-movimiento':'historial','nuevo-cobro':'cobrar','editar-cobro':'cobrar','cobro-pago':'cobrar','nuevo-pago':'pagar','editar-pago':'pagar','nuevo-limite':'presupuesto','editar-limite':'presupuesto',limite:'presupuesto','nueva-meta':'presupuesto','editar-meta':'presupuesto',meta:'presupuesto'};const nv=nvMapa[S.vista]||S.vista;
+ const nvF=HOJAS[S.vista]&&S.fondo?(nvMapa[S.fondo]||S.fondo):nv;
+ document.querySelectorAll('#top [data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===nvF));
  if(saludoPend)intentarSaludo();
 }
 const PUBLICAS=['auth-bienvenida','auth-registro','auth-login','auth-olvide','auth-nueva','legal-privacidad','legal-terminos'];
@@ -2841,9 +2859,26 @@ function ir(){
  if(v==='cobro-pago'&&S.vista!=='cobro-pago')S.origenCobro=['inicio','cobrar','editar-cobro'].includes(S.vista)?S.vista:'cobrar';
  if(v==='movimiento'&&S.vista!=='movimiento'){S.origenMov=['inicio','cuentas','historial','categorias','pagar','editar-pago','cobrar'].includes(S.vista)?S.vista:'inicio';S.movTipo='gasto';S.movCuenta=S.preCuenta||null;S.movPrefill=S.prePago&&pago(S.prePago)?prefillPago(pago(S.prePago)):null}
  S.preCuenta=null;S.prePago=null;
- S.vista=v;S.catEdit=null;cerrarMenu();render();window.scrollTo(0,0);
+ const prev=S.vista,enHoja=!!HOJAS[v],deHoja=!!HOJAS[prev];let reabrir=null,scrollA=0;
+ if(enHoja&&!deHoja){S.fondo=prev&&!FORMULARIOS.includes(prev)&&!esAuth(prev)?prev:HOJAS[v].lista;S.scrollFondo=scrollY;const u=S.ultFicha;S.hojaFicha=u&&u.id===HOJAS[v].id()?u:null}
+ if(deHoja&&!enHoja){
+  if(S.fondo&&(v===S.fondo||v===HOJAS[prev].lista)){v=S.fondo;history.replaceState(null,'','#'+v);reabrir=S.hojaFicha;scrollA=S.scrollFondo||0}
+  S.fondo=null;S.hojaFicha=null;
+ }
+ if(!enHoja&&!deHoja)S.ultFicha=null;
+ S.vista=v;S.catEdit=null;cerrarMenu();render();
+ if(enHoja)return;
+ window.scrollTo(0,scrollA);
+ if(reabrir&&ABRIR_FICHA[reabrir.k])setTimeout(()=>{if(S.vista===v&&!$('#dlg').innerHTML)ABRIR_FICHA[reabrir.k](reabrir.id)},20);
 }
 function irA(h){if(location.hash==='#'+h)ir();else location.hash=h}
+/* editar se abre en una hoja encima de la pantalla donde estabas; al guardar o cancelar vuelves a ella (y a su ficha) */
+const HOJAS={'editar-cuenta':{lista:'cuentas',id:()=>S.editCuenta},'editar-movimiento':{lista:'historial',id:()=>S.editMov},'editar-pago':{lista:'pagar',id:()=>S.editPago},
+ 'editar-cobro':{lista:'cobrar',id:()=>S.editCobro},'cobro-pago':{lista:'cobrar',id:()=>S.editCobro},'editar-limite':{lista:'presupuesto',id:()=>S.editLim},'editar-meta':{lista:'presupuesto',id:()=>S.editMeta}};
+const ABRIR_FICHA={cuenta:id=>abrirCuenta(id),mov:id=>abrirDetalle(id),pago:id=>abrirPago(id),cobro:id=>abrirCobro(id),limite:id=>abrirLimite(id),meta:id=>abrirMeta(id)};
+const marcarFicha=(k,id)=>{S.ultFicha={k,id}};
+function hojaHTML(inner){return `<div class="modal sheet hoja-ed" role="dialog" aria-modal="true"><div class="card hoja"><button type="button" class="ico hoja-x" data-act="cerrar-hoja" aria-label="Cerrar">${xIcon}</button>${inner}</div></div>`}
+const cerrarHoja=()=>{const h=HOJAS[S.vista];if(h)irA(S.vista==='cobro-pago'&&S.origenCobro?S.origenCobro:h.lista)};
 const FORMULARIOS=['agregar-cuenta','agregar-tarjeta','editar-cuenta','movimiento','editar-movimiento','nuevo-cobro','editar-cobro','cobro-pago','nuevo-pago','editar-pago','nuevo-limite','editar-limite','nueva-meta','editar-meta','config'];
 function alCambiarDatos(){
  if(S.vista==='editar-cuenta'&&!cuenta(S.editCuenta)&&todoCargado())return irA('cuentas');
@@ -2993,6 +3028,8 @@ document.addEventListener('change',async e=>{
 document.addEventListener('pointerdown',e=>{const n=e.target.closest('.nat');if(n){n.value=leerFecha('#'+n.dataset.for)||hoy()}});
 document.addEventListener('click',e=>{const n=e.target.closest('.nat');if(n){try{n.showPicker()}catch(err){}}},true);
 $('#vista').addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('.code6')&&e.key==='Backspace'&&!e.target.value&&e.target.previousElementSibling){e.target.previousElementSibling.focus()}if(e.target.id==='c-edit'){if(e.key==='Enter'){e.preventDefault();$('[data-act="cat-ok"]').click()}if(e.key==='Escape'){S.catEdit=null;render()}}});
+$('#vista').addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('hoja-ed'))cerrarHoja()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hoja-ed')&&!$('#dlg').innerHTML)cerrarHoja()});
 $('#vista').addEventListener('click',async e=>{
  const cb=e.target.closest('#f-cur button');
  if(cb){document.querySelectorAll('#f-cur button').forEach(b=>b.classList.toggle('on',b===cb));sugerirRD();ajustarForm();$('#f-monto').focus();return}
@@ -3014,6 +3051,7 @@ $('#vista').addEventListener('click',async e=>{
  if(accionAuth(a,b))return;
  if(await accionConfig(a,b))return;
  if(await accionPresupuesto(a,b,id))return;
+ if(a==='cerrar-hoja'){cerrarHoja();return}
  if(a==='editar-cuenta'){S.editCuenta=id;irA('editar-cuenta')}
  else if(a==='ver-cuenta'){abrirCuenta(id)}
  else if(a==='cta-tab'){S.ctaTab=b.dataset.t;render()}
